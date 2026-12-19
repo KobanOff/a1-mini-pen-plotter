@@ -1,1 +1,1 @@
-"""Native PySide6 desktop interface for A1 Mini Pen Plotter."""
+"""Нативный десктопный интерфейс на базе PySide6 для плоттера A1 Mini Pen Plotter."""
