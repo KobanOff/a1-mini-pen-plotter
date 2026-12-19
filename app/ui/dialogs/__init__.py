@@ -1,4 +1,4 @@
-"""Interactive dialogs: Pen Calibration Wizard, Safety Validation & G-Code Inspector, Persistent Settings, and Resize Drawing."""
+"""Интерактивные диалоговые окна: Мастер калибровки пера, Проверка безопасности и инспектор G-Code, Настройки приложения и Изменение размера рисунка."""
 
 from .calibration_wizard import PenCalibrationWizard
 from .resize_dialog import ResizeDrawingDialog
@@ -11,5 +11,3 @@ __all__ = [
     "SettingsDialog",
     "ValidationAndGcodeDialog",
 ]
-
-
