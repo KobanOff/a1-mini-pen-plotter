@@ -391,12 +391,9 @@ class RightInspectorPanel(QFrame):
 
         cal_str = "ОТКАЛИБРОВАНО" if pen.is_calibrated else "НЕ ОТКАЛИБРОВАНО (Проверьте Z!)"
         self.lbl_pen_summary.setText(
-            f"{pen.name}
-"
-            f"Рабочая Z: {pen.drawing_z_mm:.2f} мм  |  Подъём Z: {pen.pen_up_z_mm:.2f} мм
-"
-            f"Скорость: {pen.draw_speed_mm_s:.0f} мм/с рис., {pen.travel_speed_mm_s:.0f} мм/с переезд
-"
+            f"{pen.name}\n"
+            f"Рабочая Z: {pen.drawing_z_mm:.2f} мм  |  Подъём Z: {pen.pen_up_z_mm:.2f} мм\n"
+            f"Скорость: {pen.draw_speed_mm_s:.0f} мм/с рис., {pen.travel_speed_mm_s:.0f} мм/с переезд\n"
             f"Статус: {cal_str}"
         )
         self._updating_ui = False
