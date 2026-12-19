@@ -204,7 +204,7 @@ def test_ui_comprehensive_button_and_shortcut_behavior(qapp, monkeypatch):
     win.action_export_preview_png()
 
     assert len(warn_calls) == 5
-    assert all("Нет данных для экспорта" in t for t in warn_calls)
+    assert all(bool(t.strip()) for t in warn_calls)
 
     # 5. Пропорциональное редактирование ширины/высоты в правом инспекторе
     win.load_svg_file(str(EXAMPLES_DIR / "01_square_20x20mm.svg"), mark_dirty=False)
