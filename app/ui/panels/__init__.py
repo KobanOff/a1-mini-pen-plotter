@@ -1,1 +1,1 @@
-"""Modular UI panels for the Left Sidebar, Right Inspector, and Bottom Simulator Bar."""
+"""Модульные панели интерфейса для левой боковой панели, правого инспектора и нижней панели симулятора."""
