@@ -1,42 +1,42 @@
-# Security Policy
+# Политика безопасности
 
-## Supported Versions
+## Поддерживаемые версии
 
-Security and safety fixes are applied to the active `main` branch and included in subsequent releases.
+Исправления безопасности и защиты оборудования применяются к активной ветке `main` и включаются в последующие релизы.
 
-| Version | Supported |
+| Версия | Поддерживается |
 | :--- | :--- |
-| `3.11.x` (Latest) | Yes |
-| `< 3.11.0` | No (upgrade to the latest release) |
+| `3.11.x` (Актуальная) | Да |
+| `< 3.11.0` | Нет (обновитесь до последнего релиза) |
 
 ---
 
-## Reporting a Vulnerability
+## Сообщение об уязвимости
 
-**Please do not report security vulnerabilities or safety-validator bypasses in public GitHub issues.**
+**Пожалуйста, не публикуйте сообщения об уязвимостях безопасности или обходе валидатора безопасности в открытых задачах (Issues) на GitHub.**
 
-Instead, use GitHub's **Security** tab (**Report a vulnerability** / Private Vulnerability Reporting) on the repository:
+Вместо этого используйте вкладку **Security** (**Report a vulnerability** / Приватное сообщение об уязвимости) в репозитории:
 
-- [Report a vulnerability via GitHub Security Advisories](https://github.com/Hansolox80/a1-mini-pen-plotter/security/advisories/new)
+- [Сообщить об уязвимости через GitHub Security Advisories](https://github.com/Hansolox80/a1-mini-pen-plotter/security/advisories/new)
 
-When submitting a report, please include:
-1. A clear description of the vulnerability or safety bypass and its potential impact.
-2. Minimal reproduction steps or a sample `.svg`, `.a1plot`, or `.gcode` input.
-3. Your operating system, Python version (if running from source), and application version.
+При отправке отчёта, пожалуйста, укажите:
+1. Чёткое описание уязвимости или способа обхода проверки безопасности и их возможные последствия.
+2. Минимальные шаги для воспроизведения или пример входного файла `.svg`, `.a1plot` или `.gcode`.
+3. Вашу операционную систему, версию Python (при запуске из исходного кода) и версию приложения.
 
-If Private Vulnerability Reporting is temporarily unavailable on the repository, open a minimal issue requesting a private contact channel from the maintainer without posting exploit payloads or bypass inputs publicly.
-
----
-
-## Security & Safety Scope
-
-Areas of particular importance for **A1 Mini Pen Plotter** include:
-- **SVG / XML Parsing (`app/core/svg_parser.py`)**: Protection against malformed XML, XXE/entity expansion (`defusedxml`), and NaN/Inf coordinate handling.
-- **Safety Validator (`app/machine/safety.py`)**: Bypasses that could allow forbidden heating commands (`M104 > 0`, `M109`, `M140 > 0`, `M190`), extrusion moves (`E` axis), negative coordinates, out-of-bounds travel, or unsafe Z heights into exported `.gcode` or `.gcode.3mf` files.
-- **Release Integrity**: Always verify downloaded release archives against the `SHA256SUMS.txt` file attached to each official [GitHub Release](https://github.com/Hansolox80/a1-mini-pen-plotter/releases).
+Если функция приватных сообщений об уязвимостях временно недоступна в репозитории, создайте краткую задачу (Issue) с запросом приватного канала связи с разработчиком, не публикуя эксплойты или файлы для обхода защиты в открытом доступе.
 
 ---
 
-## Mechanical Safety Disclaimer
+## Область безопасности и защиты оборудования
 
-Software validation reduces risk but does not replace physical machine verification. Always calibrate your pen offset using the built-in 6-Step Pen Calibration Wizard and perform an **Air Draw** dry run before plotting on a physical Bambu Lab A1 Mini.
+К областям особой важности для **A1 Mini Pen Plotter** относятся:
+- **Парсинг SVG / XML (`app/core/svg_parser.py`)**: защита от некорректного XML, атак XXE / расширения сущностей (`defusedxml`), а также обработка координат `NaN`/`Inf`.
+- **Валидатор безопасности (`app/machine/safety.py`)**: обходы проверок, которые могут пропустить в экспортируемые файлы `.gcode` или `.gcode.3mf` запрещённые команды нагрева (`M104 > 0`, `M109`, `M140 > 0`, `M190`), команды экструзии (ось `E`), отрицательные координаты, перемещения за пределы рабочей области или небезопасные значения высоты по оси Z.
+- **Целостность релизов**: всегда сверяйте загруженные архивы релизов с файлом `SHA256SUMS.txt`, прикреплённым к каждому официальному релизу на [GitHub Releases](https://github.com/Hansolox80/a1-mini-pen-plotter/releases).
+
+---
+
+## Отказ от ответственности за механическую безопасность
+
+Программная проверка снижает риски, но не заменяет физическую проверку на самом принтере. Всегда калибруйте смещение пера с помощью встроенного пошагового мастера калибровки из 6 шагов и выполняйте пробный прогон в режиме **«Рисование в воздухе» (Air Draw)** перед запуском рисования на реальном Bambu Lab A1 Mini.
