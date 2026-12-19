@@ -625,9 +625,8 @@ class LeftSidebar(QFrame):
 
         fname = Path(doc.file_path).name
         self.lbl_svg_info.setText(
-            f"Файл: {fname}
-Холст: {doc.width_mm:.1f} × {doc.height_mm:.1f} мм (Единицы: {doc.original_units})
-"
+            f"Файл: {fname}\n"
+            f"Холст: {doc.width_mm:.1f} × {doc.height_mm:.1f} мм (Единицы: {doc.original_units})\n"
             f"Элементов: {len(doc.elements)} в {len(doc.layers)} слое(ях)"
         )
 
