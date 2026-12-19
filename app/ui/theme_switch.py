@@ -1,4 +1,4 @@
-"""Soft, smooth animated Dark / Light theme mode toggle switch for the top toolbar."""
+"""Плавный анимированный переключатель тёмной и светлой темы для верхней панели инструментов."""
 
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ def _lerp_color(c1: QColor, c2: QColor, t: float) -> QColor:
 
 
 class ThemeModeSwitch(QWidget):
-    """Animated pill toggle switch that smoothly transitions between Dark (False) and Light (True) modes."""
+    """Анимированный тумблер, плавно переключающий тёмный (False) и светлый (True) режимы оформления."""
 
-    toggled_mode = Signal(bool)  # True = Light mode, False = Dark mode
+    toggled_mode = Signal(bool)  # True = светлый режим, False = тёмный режим
 
     def __init__(self, is_light: bool = False, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -35,7 +35,7 @@ class ThemeModeSwitch(QWidget):
         self.setFixedSize(56, 26)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
-        self.setAccessibleName("Dark / Light Theme Mode Switch")
+        self.setAccessibleName("Переключатель тёмной и светлой темы")
 
         self._anim = QPropertyAnimation(self, b"thumb_progress", self)
         self._anim.setDuration(240)
@@ -57,7 +57,7 @@ class ThemeModeSwitch(QWidget):
         return self._is_light
 
     def set_light_mode(self, is_light: bool, animate: bool = True) -> None:
-        """Programmatically syncs the switch state without emitting `toggled_mode`."""
+        """Программно синхронизирует состояние переключателя без отправки сигнала `toggled_mode`."""
         target_bool = bool(is_light)
         target_val = 1.0 if target_bool else 0.0
         self._is_light = target_bool
@@ -110,7 +110,7 @@ class ThemeModeSwitch(QWidget):
         margin = 3.0
         knob_d = h - 2.0 * margin
 
-        # Interpolate track & border colors smoothly
+        # Плавная интерполяция цветов дорожки и рамки
         accent_c = QColor(t["accent_primary"])
         surface_c = QColor(t["bg_surface"])
         input_c = QColor(t["bg_input"])
@@ -129,7 +129,7 @@ class ThemeModeSwitch(QWidget):
         painter.setBrush(track_color)
         painter.drawRoundedRect(track_rect, radius, radius)
 
-        # Draw subtle background moon (left) and sun (right) glyphs
+        # Отрисовка фоновых символов луны (слева) и солнца (справа)
         moon_cx = margin + knob_d * 0.5
         sun_cx = w - margin - knob_d * 0.5
         cy = h * 0.5
@@ -142,7 +142,7 @@ class ThemeModeSwitch(QWidget):
         sun_bg_c.setAlpha(int(140 * (1.0 - p) + 60))
         self._draw_sun(painter, QPointF(sun_cx, cy), 4.4, sun_bg_c)
 
-        # Sliding circular thumb
+        # Подвижный круглый ползунок
         x_start = margin
         x_end = w - margin - knob_d
         knob_x = x_start + (x_end - x_start) * p
@@ -156,7 +156,7 @@ class ThemeModeSwitch(QWidget):
         painter.setBrush(knob_fill)
         painter.drawEllipse(knob_rect)
 
-        # Active icon inside thumb
+        # Активная иконка внутри ползунка
         thumb_center = knob_rect.center()
         if p < 0.5:
             icon_c = QColor(t["accent_primary"])
