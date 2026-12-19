@@ -1,4 +1,4 @@
-"""Main application window for A1 Mini Pen Plotter."""
+"""Главное окно приложения A1 Mini Pen Plotter."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ logger = logging.getLogger(__name__)
 
 
 class MainWindow(QMainWindow):
-    """Primary desktop window integrating Toolbar, Left Sidebar, Build Plate Canvas, Simulator, Inspector, and Status Bar."""
+    """Основное окно программы, объединяющее панель инструментов, левую панель, рабочее поле стола, симулятор, инспектор и строку состояния."""
 
     def __init__(self, check_recovery: bool = True, synchronous_pipeline: bool = False) -> None:
         super().__init__()
@@ -85,23 +85,23 @@ class MainWindow(QMainWindow):
         self._pipeline_task_id: int = 0
         self._active_worker: Optional[PipelineWorker] = None
 
-        self.setWindowTitle(f"{__app_name__} v{__version__} — Bambu Lab A1 Mini SVG-to-G-Code Studio")
+        self.setWindowTitle(f"{__app_name__} v{__version__} — Студия SVG-в-G-Code для Bambu Lab A1 Mini")
         self.resize(1460, 900)
         self.setMinimumSize(1120, 720)
 
-        # Icon
+        # Иконка приложения
         icon_path = Path(__file__).resolve().parent.parent / "resources" / "icon.ico"
         if icon_path.exists():
             self.setWindowIcon(QIcon(str(icon_path)))
 
-        # Core Managers
+        # Основные менеджеры профилей, настроек, проектов и истории действий
         self.profile_manager = ProfileManager()
         self.settings_manager = SettingsManager()
         self.project_manager = ProjectManager()
         self.undo_stack = QUndoStack(self)
         self.undo_stack.setUndoLimit(300)
 
-        # Custom Cross-Platform Window Chrome & Frameless Resize Filter
+        # Пользовательское оформление заголовка окна и фильтр изменения размера без рамок
         self._menubar = QMenuBar(self)
         self._is_frameless = False
         self._resize_filter = FramelessResizeFilter(self)
@@ -112,7 +112,7 @@ class MainWindow(QMainWindow):
         self.window_chrome.set_window_icon(self.windowIcon())
         self.setMenuWidget(self.window_chrome)
 
-        # Active Project State
+        # Состояние активного проекта
         self.project = PlotterProject(
             machine_profile=self.profile_manager.get_default_machine(),
             pen_profile=self.profile_manager.get_default_pen(),
@@ -122,21 +122,21 @@ class MainWindow(QMainWindow):
         self.current_validation = SafetyValidationReport()
         self.current_drawing_bounds = BoundingBox(0, 0, 0, 0)
 
-        # Apply Theme & Window Chrome
+        # Применение темы и стиля рамки окна
         self.apply_settings(self.settings_manager.settings, initial=True)
 
-        # Build UI Layout
+        # Построение элементов интерфейса
         self._build_menu_bar()
         self._build_central_ui()
         self._build_status_bar()
 
-        # Autosave Timer
+        # Таймер автосохранения
         self.autosave_timer = QTimer(self)
         self.autosave_timer.setInterval(max(15, self.settings_manager.settings.autosave_interval_sec) * 1000)
         self.autosave_timer.timeout.connect(self._on_autosave_tick)
         self.autosave_timer.start()
 
-        # Load initial calibration target example so workspace is immediately alive and demonstrable
+        # Загрузка стартового калибровочного примера, чтобы рабочая область сразу была наглядной
         default_sample = Path(__file__).resolve().parent.parent.parent / "examples" / "11_a1_mini_calibration_target.svg"
         if default_sample.exists():
             self.load_svg_file(str(default_sample), mark_dirty=False)
@@ -145,11 +145,11 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(300, self._prompt_crash_recovery)
 
     # ==========================================================================
-    # UI Construction
+    # Построение пользовательского интерфейса
     # ==========================================================================
 
     def menuBar(self) -> QMenuBar:
-        """Returns the application menu bar hosted inside the custom window chrome."""
+        """Возвращает строку меню приложения, размещённую внутри кастомного заголовка окна."""
         return self._menubar
 
     def setWindowTitle(self, title: str) -> None:
@@ -165,106 +165,106 @@ class MainWindow(QMainWindow):
     def _build_menu_bar(self) -> None:
         menubar = self.menuBar()
 
-        # File Menu
-        file_menu = menubar.addMenu("&File")
+        # Меню «Файл»
+        file_menu = menubar.addMenu("&Файл")
 
-        act_new = QAction("New Project", self)
+        act_new = QAction("Новый проект", self)
         act_new.setShortcut(QKeySequence.StandardKey.New)
         act_new.triggered.connect(self.action_new_project)
         file_menu.addAction(act_new)
 
-        act_open_svg = QAction("Open SVG Drawing...", self)
+        act_open_svg = QAction("Открыть рисунок SVG...", self)
         act_open_svg.setShortcut(QKeySequence.StandardKey.Open)
         act_open_svg.triggered.connect(self.action_open_svg)
         file_menu.addAction(act_open_svg)
 
-        act_open_proj = QAction("Open Project (.a1plot)...", self)
+        act_open_proj = QAction("Открыть проект (.a1plot)...", self)
         act_open_proj.setShortcut(QKeySequence(Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier | Qt.Key.Key_O))
         act_open_proj.triggered.connect(self.action_open_project)
         file_menu.addAction(act_open_proj)
 
-        self.recent_menu = file_menu.addMenu("Recent Projects")
+        self.recent_menu = file_menu.addMenu("Недавние проекты")
         self._rebuild_recent_menu()
 
         file_menu.addSeparator()
 
-        act_save = QAction("Save Project", self)
+        act_save = QAction("Сохранить проект", self)
         act_save.setShortcut(QKeySequence.StandardKey.Save)
         act_save.triggered.connect(self.action_save_project)
         file_menu.addAction(act_save)
 
-        act_save_as = QAction("Save Project As...", self)
+        act_save_as = QAction("Сохранить проект как...", self)
         act_save_as.setShortcut(QKeySequence.StandardKey.SaveAs)
         act_save_as.triggered.connect(self.action_save_project_as)
         file_menu.addAction(act_save_as)
 
         file_menu.addSeparator()
 
-        act_exp_gcode = QAction("Export G-Code (.gcode)...", self)
+        act_exp_gcode = QAction("Экспорт G-Code (.gcode)...", self)
         act_exp_gcode.setShortcut(QKeySequence(Qt.KeyboardModifier.ControlModifier | Qt.Key.Key_E))
         act_exp_gcode.triggered.connect(self.action_export_gcode)
         file_menu.addAction(act_exp_gcode)
 
-        act_exp_3mf = QAction("Export Bambu Studio Package (.gcode.3mf)...", self)
+        act_exp_3mf = QAction("Экспорт пакета Bambu Studio (.gcode.3mf)...", self)
         act_exp_3mf.triggered.connect(self.action_export_3mf)
         file_menu.addAction(act_exp_3mf)
 
-        act_exp_svg = QAction("Export Optimized SVG (.svg)...", self)
+        act_exp_svg = QAction("Экспорт оптимизированного SVG (.svg)...", self)
         act_exp_svg.triggered.connect(self.action_export_optimized_svg)
         file_menu.addAction(act_exp_svg)
 
         file_menu.addSeparator()
 
-        act_exit = QAction("Exit", self)
+        act_exit = QAction("Выход", self)
         act_exit.setShortcut(QKeySequence.StandardKey.Quit)
         act_exit.triggered.connect(self.close)
         file_menu.addAction(act_exit)
 
-        # Edit Menu
-        edit_menu = menubar.addMenu("&Edit")
-        act_undo = self.undo_stack.createUndoAction(self, "Undo")
+        # Меню «Правка»
+        edit_menu = menubar.addMenu("&Правка")
+        act_undo = self.undo_stack.createUndoAction(self, "Отменить")
         act_undo.setShortcut(QKeySequence.StandardKey.Undo)
         edit_menu.addAction(act_undo)
 
-        act_redo = self.undo_stack.createRedoAction(self, "Redo")
+        act_redo = self.undo_stack.createRedoAction(self, "Повторить")
         act_redo.setShortcut(QKeySequence.StandardKey.Redo)
         edit_menu.addAction(act_redo)
 
         edit_menu.addSeparator()
-        act_center = QAction("Center on Plate", self)
-        act_center.setToolTip("Center drawing on the 180×180 mm build plate")
+        act_center = QAction("По центру стола", self)
+        act_center.setToolTip("Разместить рисунок по центру рабочего стола 180×180 мм")
         act_center.triggered.connect(self.action_center_on_plate)
         edit_menu.addAction(act_center)
 
-        act_origin = QAction("Align to Safe Origin", self)
-        act_origin.setToolTip("Align drawing to bottom-left safe area origin (15, 15 mm)")
+        act_origin = QAction("В начало безопасной зоны", self)
+        act_origin.setToolTip("Выровнять рисунок по левому нижнему углу безопасной зоны (15, 15 мм)")
         act_origin.triggered.connect(self.action_align_safe_origin)
         edit_menu.addAction(act_origin)
 
-        act_fit_safe = QAction("Fit to Safe Area", self)
-        act_fit_safe.setToolTip("Scale and center drawing to fit inside safe margins (150×150 mm)")
+        act_fit_safe = QAction("Вписать в безопасную зону", self)
+        act_fit_safe.setToolTip("Масштабировать и отцентрировать рисунок внутри безопасных отступов (150×150 мм)")
         act_fit_safe.triggered.connect(self.action_fit_to_safe_area)
         edit_menu.addAction(act_fit_safe)
 
-        self._act_resize = QAction(make_icon("resize", size=14), "Resize Drawing...", self)
+        self._act_resize = QAction(make_icon("resize", size=14), "Изменить размер рисунка...", self)
         self._act_resize.setShortcut(QKeySequence("Ctrl+R"))
-        self._act_resize.setToolTip("Open comprehensive drawing resize & scaling dialog [Ctrl+R]")
+        self._act_resize.setToolTip("Открыть окно точного изменения размеров и масштаба [Ctrl+R]")
         self._act_resize.triggered.connect(self.action_open_resize_dialog)
         edit_menu.addAction(self._act_resize)
 
         edit_menu.addSeparator()
-        act_settings = QAction("Settings...", self)
+        act_settings = QAction("Настройки...", self)
         act_settings.setShortcut(QKeySequence.StandardKey.Preferences)
         act_settings.triggered.connect(self.action_open_settings)
         edit_menu.addAction(act_settings)
 
-        # Machine & Pen Menu
-        machine_menu = menubar.addMenu("&Machine && Pen")
-        act_cal = QAction("Pen Calibration Wizard (6 Steps)...", self)
+        # Меню «Принтер и перо»
+        machine_menu = menubar.addMenu("&Принтер и перо")
+        act_cal = QAction("Мастер калибровки пера (6 шагов)...", self)
         act_cal.triggered.connect(self.action_open_calibration_wizard)
         machine_menu.addAction(act_cal)
 
-        act_val = QAction("Safety Validation & G-Code Inspector...", self)
+        act_val = QAction("Проверка безопасности и инспектор G-Code...", self)
         act_val.triggered.connect(lambda: self.action_open_validation_inspector(0))
         machine_menu.addAction(act_val)
 
@@ -275,17 +275,17 @@ class MainWindow(QMainWindow):
         root_layout.setContentsMargins(0, 0, 0, 0)
         root_layout.setSpacing(0)
 
-        # 1. Top Toolbar
+        # 1. Верхняя панель инструментов
         root_layout.addWidget(self._build_top_toolbar())
 
-        # 2. Main 3-Column Splitter (Left Sidebar | Central Workspace + Simulator | Right Inspector)
+        # 2. Главный трёхколоночный разделитель (Левая панель | Рабочий стол + Симулятор | Правый инспектор)
         splitter = QSplitter(Qt.Orientation.Horizontal, root)
         splitter.setChildrenCollapsible(False)
 
         self.left_sidebar = LeftSidebar(self.profile_manager, splitter)
         splitter.addWidget(self.left_sidebar)
 
-        # Center area: Build Plate Canvas + Bottom Simulator Control Bar
+        # Центральная область: рабочее поле стола + нижняя панель управления симулятором
         center_container = QWidget(splitter)
         center_container.setObjectName("CenterContainer")
         center_layout = QVBoxLayout(center_container)
@@ -311,7 +311,7 @@ class MainWindow(QMainWindow):
         root_layout.addWidget(splitter, 1)
         self.setCentralWidget(root)
 
-        # Wire Signals
+        # Подключение сигналов интерфейса
         self._connect_signals()
 
     def _build_top_toolbar(self) -> QFrame:
@@ -323,7 +323,7 @@ class MainWindow(QMainWindow):
         hbox.setContentsMargins(12, 6, 12, 6)
         hbox.setSpacing(8)
 
-        # Brand Logo & Application Name
+        # Логотип и название программы
         logo_lbl = QLabel(bar)
         logo_path = Path(__file__).resolve().parent.parent / "resources" / "icon.png"
         if logo_path.exists():
@@ -343,18 +343,18 @@ class MainWindow(QMainWindow):
 
         t = get_theme_tokens()
 
-        # Action Buttons
-        self._btn_new = QPushButton("New Project", bar)
+        # Кнопки управления проектом
+        self._btn_new = QPushButton("Новый проект", bar)
         self._btn_new.setIcon(make_icon("file_plus", size=15))
         self._btn_new.clicked.connect(self.action_new_project)
         hbox.addWidget(self._btn_new)
 
-        self._btn_open_svg = QPushButton("Open SVG", bar)
+        self._btn_open_svg = QPushButton("Открыть SVG", bar)
         self._btn_open_svg.setIcon(make_icon("folder_open", t["accent_primary"], size=15))
         self._btn_open_svg.clicked.connect(self.action_open_svg)
         hbox.addWidget(self._btn_open_svg)
 
-        self._btn_save = QPushButton("Save Project", bar)
+        self._btn_save = QPushButton("Сохранить", bar)
         self._btn_save.setIcon(make_icon("save", size=15))
         self._btn_save.clicked.connect(self.action_save_project)
         hbox.addWidget(self._btn_save)
@@ -366,7 +366,7 @@ class MainWindow(QMainWindow):
 
         self.btn_undo = QToolButton(bar)
         self.btn_undo.setIcon(make_icon("undo", size=15))
-        self.btn_undo.setToolTip("Undo (Ctrl+Z)")
+        self.btn_undo.setToolTip("Отменить (Ctrl+Z)")
         self.btn_undo.setEnabled(False)
         self.btn_undo.clicked.connect(self.undo_stack.undo)
         self.undo_stack.canUndoChanged.connect(self.btn_undo.setEnabled)
@@ -374,7 +374,7 @@ class MainWindow(QMainWindow):
 
         self.btn_redo = QToolButton(bar)
         self.btn_redo.setIcon(make_icon("redo", size=15))
-        self.btn_redo.setToolTip("Redo (Ctrl+Y)")
+        self.btn_redo.setToolTip("Повторить (Ctrl+Y)")
         self.btn_redo.setEnabled(False)
         self.btn_redo.clicked.connect(self.undo_stack.redo)
         self.undo_stack.canRedoChanged.connect(self.btn_redo.setEnabled)
@@ -382,38 +382,38 @@ class MainWindow(QMainWindow):
 
         hbox.addStretch(1)
 
-        # Calibration & Safety Status Buttons
-        self._btn_cal = QPushButton("Pen Calibration", bar)
+        # Кнопки калибровки и статуса безопасности
+        self._btn_cal = QPushButton("Калибровка пера", bar)
         self._btn_cal.setIcon(make_icon("wand", t["color_travel"], size=15))
         self._btn_cal.clicked.connect(self.action_open_calibration_wizard)
         hbox.addWidget(self._btn_cal)
 
-        self.btn_safety_badge = QPushButton("Safety: Valid", bar)
+        self.btn_safety_badge = QPushButton("Безопасность: ОК", bar)
         self.btn_safety_badge.setIcon(make_icon("shield_check", t["accent_primary"], size=15))
         self.btn_safety_badge.clicked.connect(lambda: self.action_open_validation_inspector(0))
         hbox.addWidget(self.btn_safety_badge)
 
-        # Primary Export Button with Dropdown Menu
-        self._btn_export = QPushButton("Export G-Code", bar)
+        # Главная кнопка экспорта с выпадающим меню
+        self._btn_export = QPushButton("Экспорт G-Code", bar)
         self._btn_export.setObjectName("PrimaryButton")
         self._btn_export.setIcon(make_icon("export", t["accent_contrast"], size=15))
         export_menu = QMenu(self._btn_export)
-        export_menu.addAction("Export Plotter G-Code (.gcode)...", self.action_export_gcode)
-        export_menu.addAction("Export Bambu Studio Package (.gcode.3mf)...", self.action_export_3mf)
+        export_menu.addAction("Экспорт G-Code для плоттера (.gcode)...", self.action_export_gcode)
+        export_menu.addAction("Экспорт пакета Bambu Studio (.gcode.3mf)...", self.action_export_3mf)
         export_menu.addSeparator()
-        export_menu.addAction("Export Optimized SVG (.svg)...", self.action_export_optimized_svg)
-        export_menu.addAction("Export Safety Validation Report (.md)...", self.action_export_report)
-        export_menu.addAction("Export Build Plate Preview (.png)...", self.action_export_preview_png)
+        export_menu.addAction("Экспорт оптимизированного SVG (.svg)...", self.action_export_optimized_svg)
+        export_menu.addAction("Экспорт отчёта безопасности (.md)...", self.action_export_report)
+        export_menu.addAction("Экспорт превью стола (.png)...", self.action_export_preview_png)
         self._btn_export.setMenu(export_menu)
         hbox.addWidget(self._btn_export)
 
-        # Smooth Dark / Light Theme Mode Switch
+        # Плавный переключатель тёмной и светлой темы
         self.theme_switch = ThemeModeSwitch(is_light=is_light_theme(self.settings_manager.settings.theme), parent=bar)
         self.theme_switch.toggled_mode.connect(self._on_theme_mode_toggled)
         self._update_theme_switch_tooltip()
         hbox.addWidget(self.theme_switch)
 
-        self._btn_settings = QPushButton("Settings", bar)
+        self._btn_settings = QPushButton("Настройки", bar)
         self._btn_settings.setIcon(make_icon("settings", size=15))
         self._btn_settings.clicked.connect(self.action_open_settings)
         hbox.addWidget(self._btn_settings)
@@ -424,31 +424,31 @@ class MainWindow(QMainWindow):
         sb = QStatusBar(self)
         self.setStatusBar(sb)
 
-        self.lbl_st_status = QLabel("Ready", sb)
+        self.lbl_st_status = QLabel("Готово", sb)
         self.lbl_st_status.setObjectName("StatusLabel")
         sb.addWidget(self.lbl_st_status)
 
-        self.lbl_st_dims = QLabel("  |  Dimensions: 0.0 × 0.0 mm", sb)
+        self.lbl_st_dims = QLabel("  |  Размеры: 0.0 × 0.0 мм", sb)
         self.lbl_st_dims.setObjectName("MonoValueLabel")
         sb.addWidget(self.lbl_st_dims)
 
-        self.lbl_st_paths = QLabel("  |  Paths: 0", sb)
+        self.lbl_st_paths = QLabel("  |  Контуры: 0", sb)
         self.lbl_st_paths.setObjectName("MonoValueLabel")
         sb.addWidget(self.lbl_st_paths)
 
-        self.lbl_st_moves = QLabel("  |  Movements: 0", sb)
+        self.lbl_st_moves = QLabel("  |  Движения: 0", sb)
         self.lbl_st_moves.setObjectName("MonoValueLabel")
         sb.addWidget(self.lbl_st_moves)
 
-        self.lbl_st_dist = QLabel("  |  Travel: 0.0 mm  Draw: 0.0 mm", sb)
+        self.lbl_st_dist = QLabel("  |  Холостой ход: 0.0 мм  Рисование: 0.0 мм", sb)
         self.lbl_st_dist.setObjectName("MonoValueLabel")
         sb.addWidget(self.lbl_st_dist)
 
-        self.lbl_st_time = QLabel("  |  Est. Time: 00:00", sb)
+        self.lbl_st_time = QLabel("  |  Время: 00:00", sb)
         self.lbl_st_time.setObjectName("MonoValueLabel")
         sb.addWidget(self.lbl_st_time)
 
-        self.lbl_st_valid = QLabel("  |  Validation: VALID", sb)
+        self.lbl_st_valid = QLabel("  |  Проверка: ОК", sb)
         self.lbl_st_valid.setStyleSheet(f"color: {get_theme_tokens()['accent_primary']}; font-weight: 700;")
         sb.addPermanentWidget(self.lbl_st_valid)
 
@@ -457,7 +457,7 @@ class MainWindow(QMainWindow):
         sb.addPermanentWidget(self.lbl_st_machine)
 
     def _connect_signals(self) -> None:
-        # Left Sidebar signals
+        # Сигналы левой панели (LeftSidebar)
         self.left_sidebar.open_svg_requested.connect(self.action_open_svg)
         self.left_sidebar.load_example_requested.connect(lambda p: self.load_svg_file(p, mark_dirty=True))
         self.left_sidebar.element_visibility_changed.connect(self._on_element_visibility_changed)
@@ -474,7 +474,7 @@ class MainWindow(QMainWindow):
         self.left_sidebar.export_preview_requested.connect(self.action_export_preview_png)
         self.left_sidebar.inspect_safety_requested.connect(lambda: self.action_open_validation_inspector(0))
 
-        # Right Inspector signals
+        # Сигналы правого инспектора (RightInspectorPanel)
         self.right_inspector.transform_changed.connect(self._on_inspector_transform_changed)
         self.right_inspector.center_on_plate_requested.connect(self.action_center_on_plate)
         self.right_inspector.align_origin_requested.connect(self.action_align_safe_origin)
@@ -484,18 +484,18 @@ class MainWindow(QMainWindow):
         self.right_inspector.optimization_settings_changed.connect(self._on_optimization_settings_changed)
         self.right_inspector.coordinate_flags_changed.connect(self._on_coordinate_flags_changed)
 
-        # Canvas signals
+        # Сигналы рабочего поля стола (Canvas)
         self.canvas.transform_preview_changed.connect(self._on_canvas_transform_preview)
         self.canvas.transform_dragged.connect(self._on_canvas_transform_dragged)
         self.canvas.scaling_mode_changed.connect(self.right_inspector.set_lock_aspect)
         self.right_inspector.chk_lock_aspect.toggled.connect(self.canvas.set_proportional_scaling)
 
-        # Simulator signals
+        # Сигналы панели симулятора
         self.simulator_bar.simulation_updated.connect(self.canvas.set_simulation_state)
         self.simulator_bar.inspect_gcode_requested.connect(lambda: self.action_open_validation_inspector(1))
 
     # ==========================================================================
-    # Core Pipeline: Parse SVG -> Transform -> Generate Toolpath -> G-Code -> Validate
+    # Основной конвейер: Разбор SVG -> Трансформация -> Траектория -> G-Code -> Проверка
     # ==========================================================================
 
     def load_svg_file(self, file_path: str, mark_dirty: bool = True) -> None:
@@ -508,7 +508,7 @@ class MainWindow(QMainWindow):
             self.project.dirty = mark_dirty
             self.undo_stack.clear()
 
-            # Position cleanly inside safe area by default unless negative coordinates test SVG
+            # Размещаем рисунок внутри безопасной зоны (если в SVG нет отрицательных координат)
             native_b = doc.compute_native_bounds()
             if native_b.min_x < 0 or native_b.min_y < 0:
                 self.project.doc_transform = DocumentTransform(
@@ -516,7 +516,7 @@ class MainWindow(QMainWindow):
                     pos_y_mm=max(self.project.machine_profile.usable_min_y, 20.0),
                 )
             else:
-                # Center on plate if fits, else place at safe origin
+                # Центрируем на столе, если помещается, иначе ставим в начало безопасной зоны
                 m = self.project.machine_profile
                 cx = max(m.usable_min_x, (m.nominal_x_mm - native_b.width) * 0.5)
                 cy = max(m.usable_min_y, (m.nominal_y_mm - native_b.height) * 0.5)
@@ -528,18 +528,21 @@ class MainWindow(QMainWindow):
             self.left_sidebar.populate_svg_document(doc)
             if any(w.severity == "critical" for w in doc.warnings):
                 crit = next(w for w in doc.warnings if w.severity == "critical")
-                self.lbl_st_status.setText(f"SVG Warning: {crit.message}")
+                self.lbl_st_status.setText(f"Предупреждение SVG: {crit.message}")
             self.recompute_pipeline()
         except Exception as exc:
-            logger.exception("Failed to load SVG file: %s", file_path)
-            self.lbl_st_status.setText(f"SVG Error: {exc}")
+            logger.exception("Не удалось загрузить файл SVG: %s", file_path)
+            self.lbl_st_status.setText(f"Ошибка SVG: {exc}")
             if not self.synchronous_pipeline:
-                QMessageBox.critical(self, "SVG Import Error", f"Failed to parse SVG file:\n{file_path}\n\n{exc}")
+                QMessageBox.critical(self, "Ошибка импорта SVG", f"Не удалось прочитать SVG-файл:
+{file_path}
+
+{exc}")
 
     def recompute_pipeline(self, synchronous: Optional[bool] = None) -> None:
-        """Runs the complete geometric transformation, toolpath optimization, G-code generation,
+        """Выполняет геометрическую трансформацию, оптимизацию траекторий, генерацию G-code
 
-        and safety validation in a background QThreadPool worker to ensure the UI stays at 60 FPS.
+        и проверку безопасности в фоновом потоке QThreadPool, чтобы интерфейс работал плавно (60 FPS).
         """
         doc = self.project.svg_document
         machine = self.project.machine_profile
@@ -562,7 +565,7 @@ class MainWindow(QMainWindow):
         if self._active_worker is not None:
             self._active_worker.cancel()
 
-        self.lbl_st_status.setText("Processing Toolpaths...")
+        self.lbl_st_status.setText("Расчёт траекторий...")
 
         worker = PipelineWorker(
             task_id=current_id,
@@ -583,7 +586,7 @@ class MainWindow(QMainWindow):
 
         def on_completed(task_id: int, res: dict) -> None:
             if task_id != self._pipeline_task_id:
-                return  # Outdated result from older task, ignore
+                return  # Устаревший результат от предыдущей задачи — игнорируем
             self.project.toolpath_moves = res["moves"]
             self.current_stats = res["stats"]
             self.current_gcode = res["gcode"]
@@ -595,8 +598,8 @@ class MainWindow(QMainWindow):
         def on_error(task_id: int, err_msg: str) -> None:
             if task_id != self._pipeline_task_id:
                 return
-            logger.error("Background pipeline error: %s", err_msg)
-            self.lbl_st_status.setText("Calculation Error")
+            logger.error("Ошибка фонового расчёта траекторий: %s", err_msg)
+            self.lbl_st_status.setText("Ошибка расчёта")
             self._active_worker = None
 
         worker.signals.completed.connect(on_completed)
@@ -634,42 +637,42 @@ class MainWindow(QMainWindow):
         self._update_status_and_safety_badges()
 
     def _update_status_and_safety_badges(self) -> None:
-        self.lbl_st_status.setText("Ready")
+        self.lbl_st_status.setText("Готово")
         st = self.current_stats
         rep = self.current_validation
 
-        self.lbl_st_dims.setText(f"Dimensions: {st.drawing_width_mm:.2f} × {st.drawing_height_mm:.2f} mm")
-        self.lbl_st_paths.setText(f"  |  Paths: {st.num_paths}")
-        self.lbl_st_moves.setText(f"  |  Movements: {st.num_movements}")
+        self.lbl_st_dims.setText(f"Размеры: {st.drawing_width_mm:.2f} × {st.drawing_height_mm:.2f} мм")
+        self.lbl_st_paths.setText(f"  |  Контуры: {st.num_paths}")
+        self.lbl_st_moves.setText(f"  |  Движения: {st.num_movements}")
         self.lbl_st_dist.setText(
-            f"  |  Draw: {st.drawing_distance_mm:.1f} mm  Travel: {st.travel_distance_mm:.1f} mm"
+            f"  |  Рисование: {st.drawing_distance_mm:.1f} мм  Холостой ход: {st.travel_distance_mm:.1f} мм"
         )
         mins, secs = divmod(int(round(st.estimated_time_seconds)), 60)
-        self.lbl_st_time.setText(f"  |  Est. Time: {mins:02d}:{secs:02d}")
+        self.lbl_st_time.setText(f"  |  Время: {mins:02d}:{secs:02d}")
         self.lbl_st_machine.setText(f"  |  v{__version__}")
 
         t = get_theme_tokens()
         if rep.overall_status == ValidationSeverity.CRITICAL:
-            self.lbl_st_valid.setText(f"  |  Validation: CRITICAL ERROR ({rep.critical_count})")
+            self.lbl_st_valid.setText(f"  |  Проверка: ОШИБКА ({rep.critical_count})")
             self.lbl_st_valid.setStyleSheet(f"color: {t['color_critical']}; font-weight: 700;")
-            self.btn_safety_badge.setText(f"Safety: {rep.critical_count} Critical")
+            self.btn_safety_badge.setText(f"Безопасность: {rep.critical_count} крит.")
             self.btn_safety_badge.setIcon(make_icon("shield_alert", t["color_critical"], size=15))
             self.btn_safety_badge.setStyleSheet(f"border-color: {t['color_critical']}; color: {t['danger_text']};")
         elif rep.overall_status == ValidationSeverity.WARNING:
-            self.lbl_st_valid.setText(f"  |  Validation: WARNING ({rep.warning_count})")
+            self.lbl_st_valid.setText(f"  |  Проверка: ВНИМАНИЕ ({rep.warning_count})")
             self.lbl_st_valid.setStyleSheet(f"color: {t['color_warning']}; font-weight: 700;")
-            self.btn_safety_badge.setText(f"Safety: {rep.warning_count} Warning(s)")
+            self.btn_safety_badge.setText(f"Безопасность: {rep.warning_count} предупр.")
             self.btn_safety_badge.setIcon(make_icon("shield_alert", t["color_warning"], size=15))
             self.btn_safety_badge.setStyleSheet(f"border-color: {t['color_warning']}; color: {t['color_warning']};")
         else:
-            self.lbl_st_valid.setText("  |  Validation: VALID")
+            self.lbl_st_valid.setText("  |  Проверка: ОК")
             self.lbl_st_valid.setStyleSheet(f"color: {t['accent_primary']}; font-weight: 700;")
-            self.btn_safety_badge.setText("Safety: Valid")
+            self.btn_safety_badge.setText("Безопасность: ОК")
             self.btn_safety_badge.setIcon(make_icon("shield_check", t["accent_primary"], size=15))
             self.btn_safety_badge.setStyleSheet("")
 
     # ==========================================================================
-    # Event Handlers & Undoable Transform Commands
+    # Обработчики событий и отменяемые команды трансформации (Undo/Redo)
     # ==========================================================================
 
     def _apply_transform_direct(self, new_t: DocumentTransform) -> None:
@@ -686,7 +689,7 @@ class MainWindow(QMainWindow):
 
     def _on_inspector_transform_changed(self, new_t: DocumentTransform) -> None:
         old_t = DocumentTransform.from_dict(self.project.doc_transform.to_dict())
-        cmd = TransformChangeCommand(old_t, new_t, self._apply_transform_direct, "Modify Transform")
+        cmd = TransformChangeCommand(old_t, new_t, self._apply_transform_direct, "Изменение трансформации")
         self.undo_stack.push(cmd)
 
     def _on_canvas_transform_dragged(self, old_t: DocumentTransform, new_t: DocumentTransform) -> None:
@@ -694,7 +697,7 @@ class MainWindow(QMainWindow):
             abs(old_t.scale_x - new_t.scale_x) > 1e-4
             or abs(old_t.scale_y - new_t.scale_y) > 1e-4
         )
-        desc = "Resize Drawing" if is_resize else "Move Drawing"
+        desc = "Изменение размера" if is_resize else "Перемещение рисунка"
         cmd = TransformChangeCommand(old_t, new_t, self._apply_transform_direct, desc)
         self.undo_stack.push(cmd)
 
@@ -740,8 +743,8 @@ class MainWindow(QMainWindow):
         if doc is None or not self.current_drawing_bounds.is_valid:
             QMessageBox.information(
                 self,
-                "No Drawing Loaded",
-                "Please open or import an SVG drawing before resizing.",
+                "Рисунок не загружен",
+                "Сначала откройте или импортируйте рисунок SVG перед изменением размера.",
             )
             return
 
@@ -749,8 +752,8 @@ class MainWindow(QMainWindow):
         if nb.width <= 1e-4 or nb.height <= 1e-4:
             QMessageBox.warning(
                 self,
-                "Invalid Bounds",
-                "The current drawing has zero or invalid dimensions and cannot be resized.",
+                "Некорректные границы",
+                "Текущий рисунок имеет нулевые или некорректные размеры и не может быть масштабирован.",
             )
             return
 
@@ -765,7 +768,7 @@ class MainWindow(QMainWindow):
             new_t = dlg.result_transform()
             self._on_inspector_transform_changed(new_t)
             self.statusBar().showMessage(
-                f"Resized drawing to {dlg.target_width:.1f} × {dlg.target_height:.1f} mm",
+                f"Размер рисунка изменён на {dlg.target_width:.1f} × {dlg.target_height:.1f} мм",
                 4000,
             )
 
@@ -816,7 +819,7 @@ class MainWindow(QMainWindow):
         self.recompute_pipeline()
 
     # ==========================================================================
-    # Top-Level Actions: Project Management, Exports, Dialogs
+    # Действия верхнего уровня: управление проектами, экспорт, диалоговые окна
     # ==========================================================================
 
     def action_new_project(self) -> None:
@@ -831,9 +834,9 @@ class MainWindow(QMainWindow):
     def action_open_svg(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
             self,
-            "Open SVG File",
+            "Открыть файл SVG",
             "",
-            "SVG Vector Drawings (*.svg);;All Files (*.*)",
+            "Векторные рисунки SVG (*.svg);;Все файлы (*.*)",
         )
         if path:
             self.load_svg_file(path, mark_dirty=True)
@@ -841,9 +844,9 @@ class MainWindow(QMainWindow):
     def action_open_project(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
             self,
-            "Open A1 Mini Pen Plotter Project",
+            "Открыть проект A1 Mini Pen Plotter",
             "",
-            "A1 Plotter Project (*.a1plot *.json);;All Files (*.*)",
+            "Проект A1 Plotter (*.a1plot *.json);;Все файлы (*.*)",
         )
         if path:
             self._load_project_from_path(path)
@@ -857,13 +860,16 @@ class MainWindow(QMainWindow):
             self.recompute_pipeline()
             self._rebuild_recent_menu()
         except Exception as exc:
-            QMessageBox.critical(self, "Project Load Error", f"Could not open project file:\n{path}\n\n{exc}")
+            QMessageBox.critical(self, "Ошибка загрузки проекта", f"Не удалось открыть файл проекта:
+{path}
+
+{exc}")
 
     def action_save_project(self) -> None:
         if self.project.file_path:
             self.project_manager.save_project(self.project, self.project.file_path)
             self._rebuild_recent_menu()
-            self.statusBar().showMessage(f"Saved project to {self.project.file_path}", 4000)
+            self.statusBar().showMessage(f"Проект сохранён в {self.project.file_path}", 4000)
         else:
             self.action_save_project_as()
 
@@ -871,20 +877,20 @@ class MainWindow(QMainWindow):
         default_name = f"{self.project.name}.a1plot"
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "Save Project As",
+            "Сохранить проект как",
             default_name,
-            "A1 Plotter Project (*.a1plot);;JSON Files (*.json)",
+            "Проект A1 Plotter (*.a1plot);;Файлы JSON (*.json)",
         )
         if path:
             self.project_manager.save_project(self.project, path)
             self._rebuild_recent_menu()
-            self.statusBar().showMessage(f"Saved project to {path}", 4000)
+            self.statusBar().showMessage(f"Проект сохранён в {path}", 4000)
 
     def _rebuild_recent_menu(self) -> None:
         self.recent_menu.clear()
         recents = self.project_manager.get_recent_projects()
         if not recents:
-            act = self.recent_menu.addAction("No recent projects")
+            act = self.recent_menu.addAction("Нет недавних проектов")
             act.setEnabled(False)
             return
         for r_path in recents:
@@ -892,23 +898,29 @@ class MainWindow(QMainWindow):
             act.triggered.connect(lambda checked=False, p=r_path: self._load_project_from_path(p))
 
     def _check_calibration_before_export(self) -> bool:
-        """Enforces Requirement 7: Block direct executable export if pen profile is uncalibrated."""
+        """Требование 7: Блокирует прямой экспорт рабочего G-code, если профиль пера не откалиброван."""
         if not self.project.pen_profile.is_calibrated and not self.project.air_draw_mode:
             box = QMessageBox(self)
             box.setIcon(QMessageBox.Icon.Warning)
-            box.setWindowTitle("Export Blocked — Uncalibrated Pen Profile")
+            box.setWindowTitle("Экспорт заблокирован — перо не откалибровано")
             box.setText(
-                f"Pen profile '{self.project.pen_profile.name}' uses unverified default Z heights.\n\n"
-                f"Current values (Drawing Z = {self.project.pen_profile.drawing_z_mm:.2f} mm, "
-                f"Pen-Up Z = {self.project.pen_profile.pen_up_z_mm:.2f} mm) are theoretical presumptions "
-                "and have NOT been physically calibrated on your Bambu Lab A1 Mini.\n\n"
-                "Plotting with unverified Z risks driving the toolhead into the bed or crushing the pen tip.\n\n"
-                "Please run the Pen Calibration Wizard to find real physical contact, "
-                "or enable Air Draw Mode (+15 mm) to safely dry-run in the air."
+                f"Профиль пера «{self.project.pen_profile.name}» использует непроверенные высоты Z по умолчанию.
+
+"
+                f"Текущие значения (Высота рисования Z = {self.project.pen_profile.drawing_z_mm:.2f} мм, "
+                f"Подъём пера Z = {self.project.pen_profile.pen_up_z_mm:.2f} мм) являются ориентировочными "
+                "и НЕ были физически откалиброваны на вашем Bambu Lab A1 Mini.
+
+"
+                "Запуск с непроверенной высотой Z может привести к удару о стол или поломке стержня.
+
+"
+                "Запустите Мастер калибровки пера для поиска реального касания "
+                "или включите режим «Рисование в воздухе (+15 мм)» для безопасного тестового прогона."
             )
-            btn_wizard = box.addButton("Launch Calibration Wizard...", QMessageBox.ButtonRole.ActionRole)
-            btn_air = box.addButton("Enable Air Draw Mode (+15 mm)", QMessageBox.ButtonRole.ActionRole)
-            btn_cancel = box.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
+            btn_wizard = box.addButton("Запустить мастер калибровки...", QMessageBox.ButtonRole.ActionRole)
+            btn_air = box.addButton("Включить рисование в воздухе (+15 мм)", QMessageBox.ButtonRole.ActionRole)
+            btn_cancel = box.addButton("Отмена", QMessageBox.ButtonRole.RejectRole)
             box.exec()
 
             if box.clickedButton() == btn_wizard:
@@ -922,7 +934,7 @@ class MainWindow(QMainWindow):
 
     def action_export_gcode(self) -> None:
         if not self.project.toolpath_moves:
-            QMessageBox.warning(self, "Nothing to Export", "Load an SVG drawing to generate toolpaths before exporting.")
+            QMessageBox.warning(self, "Нечего экспортировать", "Сначала загрузите рисунок SVG для построения траекторий.")
             return
 
         if not self._check_calibration_before_export():
@@ -931,10 +943,11 @@ class MainWindow(QMainWindow):
         if not self.current_validation.can_export_executable:
             QMessageBox.critical(
                 self,
-                "Export Blocked by Safety Validator",
-                f"Cannot export execution-ready G-code because {self.current_validation.critical_count} "
-                "CRITICAL safety validation error(s) were detected.\n\n"
-                "Review the exact coordinates and commands in the Safety Validation Inspector.",
+                "Экспорт заблокирован проверкой безопасности",
+                f"Невозможно экспортировать готовый G-code: обнаружено критических ошибок безопасности — {self.current_validation.critical_count}.
+
+"
+                "Проверьте точные координаты и команды в инспекторе безопасности.",
             )
             self.action_open_validation_inspector(0)
             return
@@ -943,9 +956,9 @@ class MainWindow(QMainWindow):
         default_file = str(Path(default_dir) / f"{self.project.name}.gcode") if default_dir else f"{self.project.name}.gcode"
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "Export Plotter G-Code (.gcode)",
+            "Экспорт G-Code для плоттера (.gcode)",
             default_file,
-            "G-Code Files (*.gcode);;All Files (*.*)",
+            "Файлы G-Code (*.gcode);;Все файлы (*.*)",
         )
         if not path:
             return
@@ -960,18 +973,22 @@ class MainWindow(QMainWindow):
             )
             QMessageBox.information(
                 self,
-                "G-Code Export Successful",
-                f"Exported validated plotter G-code to:\n{path}\n\n"
-                f"Workflow Mode: {self.project.workflow_mode.value}\n"
-                "Remember to verify physical pen clearance manually before starting the plot.",
+                "Экспорт G-Code выполнен",
+                f"Проверенный G-code для плоттера сохранён в:
+{path}
+
+"
+                f"Режим работы: {self.project.workflow_mode.value}
+"
+                "Не забудьте вручную проверить зазор пера перед запуском печати.",
             )
         except SafetyExportBlockedError as err:
-            QMessageBox.critical(self, "Safety Validation Blocked Export", str(err))
+            QMessageBox.critical(self, "Проверка безопасности заблокировала экспорт", str(err))
             self.action_open_validation_inspector(0)
 
     def action_export_3mf(self) -> None:
         if not self.project.toolpath_moves:
-            QMessageBox.warning(self, "Nothing to Export", "Load an SVG drawing before exporting a .gcode.3mf package.")
+            QMessageBox.warning(self, "Нечего экспортировать", "Сначала загрузите рисунок SVG перед экспортом пакета .gcode.3mf.")
             return
 
         if not self._check_calibration_before_export():
@@ -980,9 +997,8 @@ class MainWindow(QMainWindow):
         if not self.current_validation.can_export_executable:
             QMessageBox.critical(
                 self,
-                "3MF Export Blocked by Safety Validator",
-                f"Cannot export execution-ready .gcode.3mf because {self.current_validation.critical_count} "
-                "CRITICAL safety validation error(s) were detected.",
+                "Экспорт 3MF заблокирован проверкой безопасности",
+                f"Невозможно экспортировать .gcode.3mf: обнаружено критических ошибок безопасности — {self.current_validation.critical_count}.",
             )
             self.action_open_validation_inspector(0)
             return
@@ -995,9 +1011,9 @@ class MainWindow(QMainWindow):
         )
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "Export Bambu Studio Package (.gcode.3mf)",
+            "Экспорт пакета Bambu Studio (.gcode.3mf)",
             default_file,
-            "Bambu Studio Sliced 3MF (*.gcode.3mf *.3mf)",
+            "Пакет нарезки Bambu Studio (*.gcode.3mf *.3mf)",
         )
         if not path:
             return
@@ -1013,22 +1029,25 @@ class MainWindow(QMainWindow):
             )
             QMessageBox.information(
                 self,
-                "Bambu 3MF Package Exported",
-                f"Exported Bambu Studio compatible package to:\n{path}\n\n"
-                "Contains Metadata/plate_1.gcode, MD5 checksum, slice_info.config, and plate preview thumbnail.",
+                "Пакет Bambu 3MF экспортирован",
+                f"Совместимый с Bambu Studio пакет сохранён в:
+{path}
+
+"
+                "Содержит Metadata/plate_1.gcode, контрольную сумму MD5, slice_info.config и миниатюру стола.",
             )
         except SafetyExportBlockedError as err:
-            QMessageBox.critical(self, "Safety Validation Blocked Export", str(err))
+            QMessageBox.critical(self, "Проверка безопасности заблокировала экспорт", str(err))
 
     def action_export_optimized_svg(self) -> None:
         if not self.project.toolpath_moves:
-            QMessageBox.warning(self, "Nothing to Export", "Load an SVG drawing before exporting an optimized SVG.")
+            QMessageBox.warning(self, "Нечего экспортировать", "Сначала загрузите рисунок SVG перед экспортом оптимизированного SVG.")
             return
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "Export Optimized SVG",
+            "Экспорт оптимизированного SVG",
             f"{self.project.name}_optimized.svg",
-            "SVG Files (*.svg)",
+            "Файлы SVG (*.svg)",
         )
         if path:
             GcodeExporter.export_optimized_svg(
@@ -1037,17 +1056,18 @@ class MainWindow(QMainWindow):
                 self.project.machine_profile,
                 self.project.pen_profile,
             )
-            QMessageBox.information(self, "Optimized SVG Exported", f"Saved optimized SVG to:\n{path}")
+            QMessageBox.information(self, "Оптимизированный SVG экспортирован", f"Оптимизированный SVG сохранён в:
+{path}")
 
     def action_export_report(self) -> None:
         if not self.project.toolpath_moves:
-            QMessageBox.warning(self, "Nothing to Export", "Load an SVG drawing before exporting a safety validation report.")
+            QMessageBox.warning(self, "Нечего экспортировать", "Сначала загрузите рисунок SVG перед экспортом отчёта безопасности.")
             return
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "Export Safety Validation Report",
+            "Экспорт отчёта проверки безопасности",
             f"{self.project.name}_validation_report.md",
-            "Markdown Report (*.md);;JSON Report (*.json);;Text Report (*.txt)",
+            "Отчёт Markdown (*.md);;Отчёт JSON (*.json);;Текстовый отчёт (*.txt)",
         )
         if path:
             GcodeExporter.export_validation_report(
@@ -1057,17 +1077,18 @@ class MainWindow(QMainWindow):
                 self.project.pen_profile,
                 self.current_stats,
             )
-            QMessageBox.information(self, "Validation Report Exported", f"Saved validation report to:\n{path}")
+            QMessageBox.information(self, "Отчёт безопасности экспортирован", f"Отчёт проверки сохранён в:
+{path}")
 
     def action_export_preview_png(self) -> None:
         if not self.project.toolpath_moves:
-            QMessageBox.warning(self, "Nothing to Export", "Load an SVG drawing before exporting a preview image.")
+            QMessageBox.warning(self, "Нечего экспортировать", "Сначала загрузите рисунок SVG перед экспортом изображения превью.")
             return
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "Export Build Plate Preview Image",
+            "Экспорт превью рабочего стола",
             f"{self.project.name}_preview.png",
-            "PNG Image (*.png)",
+            "Изображение PNG (*.png)",
         )
         if path:
             GcodeExporter.export_preview_image(
@@ -1075,7 +1096,8 @@ class MainWindow(QMainWindow):
                 self.project.toolpath_moves,
                 self.project.machine_profile,
             )
-            QMessageBox.information(self, "Preview Image Exported", f"Saved preview image to:\n{path}")
+            QMessageBox.information(self, "Превью экспортировано", f"Изображение превью сохранено в:
+{path}")
 
     def action_open_calibration_wizard(self) -> None:
         dlg = PenCalibrationWizard(
@@ -1127,9 +1149,10 @@ class MainWindow(QMainWindow):
         if not hasattr(self, "theme_switch"):
             return
         t = get_theme_tokens()
-        next_mode = "Dark" if t["is_light"] else "Light"
+        next_mode = "тёмную" if t["is_light"] else "светлую"
         self.theme_switch.setToolTip(
-            f"Theme Mode: {t['category']} ({t['name']})\nClick to switch smoothly to {next_mode} mode"
+            f"Режим темы: {t['category']} ({t['name']})
+Нажмите, чтобы плавно переключиться на {next_mode} тему"
         )
 
     def _apply_theme(self, theme_name: str) -> None:
@@ -1215,8 +1238,9 @@ class MainWindow(QMainWindow):
     def _prompt_crash_recovery(self) -> None:
         ans = QMessageBox.question(
             self,
-            "Autosave Recovery Available",
-            "An unsaved project session was found from a previous closure.\nWould you like to recover it?",
+            "Доступно автосохранение",
+            "Обнаружена несохранённая сессия проекта после предыдущего закрытия.
+Хотите восстановить её?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if ans == QMessageBox.StandardButton.Yes:
