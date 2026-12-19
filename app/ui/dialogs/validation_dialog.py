@@ -1,4 +1,4 @@
-"""Safety Validation & G-code Inspector Dialog (Section 10)."""
+"""Диалоговое окно проверки безопасности и инспектора G-Code (Раздел 10)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from app.machine.safety import SafetyValidationReport, ValidationSeverity
 
 
 class ValidationAndGcodeDialog(QDialog):
-    """Displays mandatory safety validation findings, collision-risk warnings, and complete G-code listing."""
+    """Отображает результаты обязательной проверки безопасности, предупреждения о риске столкновений и полный листинг G-code."""
 
     def __init__(
         self,
@@ -36,8 +36,8 @@ class ValidationAndGcodeDialog(QDialog):
         parent: Optional[QWidget] = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Safety Validation & G-Code Inspector")
-        self.resize(860, 600)
+        self.setWindowTitle("Проверка безопасности и инспектор G-Code")
+        self.resize(880, 620)
 
         self.report = report
         self.gcode_text = gcode_text
@@ -49,7 +49,7 @@ class ValidationAndGcodeDialog(QDialog):
         vbox.setContentsMargins(14, 14, 14, 14)
         vbox.setSpacing(10)
 
-        # Status Banner
+        # Баннер общего статуса
         banner = QFrame(self)
         banner.setObjectName("SectionCard")
         b_layout = QHBoxLayout(banner)
@@ -57,13 +57,13 @@ class ValidationAndGcodeDialog(QDialog):
 
         status = self.report.overall_status
         if status == ValidationSeverity.CRITICAL:
-            badge_text = f"CRITICAL ERROR ({self.report.critical_count}) — EXECUTABLE EXPORT BLOCKED"
+            badge_text = f"КРИТИЧЕСКАЯ ОШИБКА ({self.report.critical_count}) — ЭКСПОРТ ЗАБЛОКИРОВАН"
             badge_style = "color: #FCA5A5; background-color: rgba(239, 68, 68, 0.2); border: 1px solid #EF4444; padding: 4px 10px; border-radius: 4px; font-weight: 700;"
         elif status == ValidationSeverity.WARNING:
-            badge_text = f"WARNING ({self.report.warning_count}) — EXPORT PERMITTED AFTER REVIEW"
+            badge_text = f"ПРЕДУПРЕЖДЕНИЕ ({self.report.warning_count}) — ЭКСПОРТ РАЗРЕШЁН ПОСЛЕ ПРОВЕРКИ"
             badge_style = "color: #FDE68A; background-color: rgba(245, 158, 11, 0.2); border: 1px solid #F59E0B; padding: 4px 10px; border-radius: 4px; font-weight: 700;"
         else:
-            badge_text = "VALID — ALL COORDINATE & COMMAND CHECKS PASSED"
+            badge_text = "ПРОВЕРКА ПРОЙДЕНА — ВСЕ КООРДИНАТЫ И КОМАНДЫ В НОРМЕ"
             badge_style = "color: #4ADE80; background-color: rgba(34, 197, 94, 0.2); border: 1px solid #22C55E; padding: 4px 10px; border-radius: 4px; font-weight: 700;"
 
         lbl_badge = QLabel(badge_text, banner)
@@ -72,7 +72,7 @@ class ValidationAndGcodeDialog(QDialog):
         b_layout.addStretch(1)
 
         lbl_stats = QLabel(
-            f"Checked {self.report.checked_movements} moves  |  {self.report.checked_gcode_lines} G-code lines",
+            f"Проверено движений: {self.report.checked_movements}  |  Строк G-code: {self.report.checked_gcode_lines}",
             banner,
         )
         lbl_stats.setObjectName("MonoValueLabel")
@@ -80,8 +80,8 @@ class ValidationAndGcodeDialog(QDialog):
         vbox.addWidget(banner)
 
         tabs = QTabWidget(self)
-        tabs.addTab(self._build_validation_tab(), "Safety Validation Report")
-        tabs.addTab(self._build_gcode_tab(), "Generated G-Code Program")
+        tabs.addTab(self._build_validation_tab(), "Отчёт проверки безопасности")
+        tabs.addTab(self._build_gcode_tab(), "Сгенерированная программа G-Code")
         tabs.setCurrentIndex(initial_tab)
         vbox.addWidget(tabs, 1)
 
@@ -91,7 +91,7 @@ class ValidationAndGcodeDialog(QDialog):
         lbl_disc.setWordWrap(True)
         footer.addWidget(lbl_disc, 1)
 
-        btn_close = QPushButton("Close", self)
+        btn_close = QPushButton("Закрыть", self)
         btn_close.setObjectName("PrimaryButton")
         btn_close.clicked.connect(self.accept)
         footer.addWidget(btn_close)
@@ -103,7 +103,7 @@ class ValidationAndGcodeDialog(QDialog):
         vbox.setContentsMargins(8, 8, 8, 8)
         vbox.setSpacing(8)
 
-        lbl_col = QLabel("PHYSICAL COLLISION-RISK WARNINGS (MANUAL VERIFICATION REQUIRED)", page)
+        lbl_col = QLabel("ПРЕДУПРЕЖДЕНИЯ О ФИЗИЧЕСКИХ СТОЛКНОВЕНИЯХ (ТРЕБУЕТСЯ РУЧНАЯ ПРОВЕРКА)", page)
         lbl_col.setObjectName("SectionHeader")
         vbox.addWidget(lbl_col)
 
@@ -113,12 +113,12 @@ class ValidationAndGcodeDialog(QDialog):
             list_col.addItem(f"⚠ {cw}")
         vbox.addWidget(list_col)
 
-        lbl_iss = QLabel("VALIDATION ISSUES (EXACT COORDINATES & RESPONSIBLE COMMANDS)", page)
+        lbl_iss = QLabel("ВЫЯВЛЕННЫЕ ЗАМЕЧАНИЯ (ТОЧНЫЕ КООРДИНАТЫ И КОМАНДЫ)", page)
         lbl_iss.setObjectName("SectionHeader")
         vbox.addWidget(lbl_iss)
 
         table = QTableWidget(len(self.report.issues), 5, page)
-        table.setHorizontalHeaderLabels(["Severity", "Code / Title", "Line", "Coordinates (X, Y, Z)", "Command & Details"])
+        table.setHorizontalHeaderLabels(["Важность", "Код / Заголовок", "Строка", "Координаты (X, Y, Z)", "Команда и подробности"])
         table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
@@ -126,8 +126,15 @@ class ValidationAndGcodeDialog(QDialog):
         table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
 
+        severity_labels = {
+            ValidationSeverity.CRITICAL: "КРИТИЧНО",
+            ValidationSeverity.WARNING: "ВНИМАНИЕ",
+            ValidationSeverity.INFO: "ИНФО",
+        }
+
         for row, iss in enumerate(self.report.issues):
-            sev_item = QTableWidgetItem(iss.severity.value.upper())
+            sev_text = severity_labels.get(iss.severity, iss.severity.value.upper())
+            sev_item = QTableWidgetItem(sev_text)
             if iss.severity == ValidationSeverity.CRITICAL:
                 sev_item.setForeground(QColor("#EF4444"))
             elif iss.severity == ValidationSeverity.WARNING:
@@ -138,7 +145,7 @@ class ValidationAndGcodeDialog(QDialog):
             title_item = QTableWidgetItem(f"{iss.code}: {iss.title}")
             line_item = QTableWidgetItem(str(iss.line_number or "-"))
             coord_str = (
-                f"({iss.coordinates[0]:.2f}, {iss.coordinates[1]:.2f}, {iss.coordinates[2]:.2f}) mm"
+                f"({iss.coordinates[0]:.2f}, {iss.coordinates[1]:.2f}, {iss.coordinates[2]:.2f}) мм"
                 if iss.coordinates
                 else "-"
             )
@@ -168,6 +175,7 @@ class ValidationAndGcodeDialog(QDialog):
             f"{idx:5d} | {line}"
             for idx, line in enumerate(self.gcode_text.splitlines(), start=1)
         ]
-        editor.setPlainText("\n".join(numbered_lines))
+        editor.setPlainText("
+".join(numbered_lines))
         vbox.addWidget(editor, 1)
         return page
