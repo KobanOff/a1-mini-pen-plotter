@@ -129,7 +129,7 @@ class ValidationAndGcodeDialog(QDialog):
         severity_labels = {
             ValidationSeverity.CRITICAL: "КРИТИЧНО",
             ValidationSeverity.WARNING: "ВНИМАНИЕ",
-            ValidationSeverity.INFO: "ИНФО",
+            ValidationSeverity.PASS: "НОРМА",
         }
 
         for row, iss in enumerate(self.report.issues):
