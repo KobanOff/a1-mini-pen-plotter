@@ -1,4 +1,4 @@
-"""Application Settings Window with persistent session storage (Section 13)."""
+"""Окно настроек приложения с сохранением параметров между сессиями (Раздел 13)."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ from app.ui.window_chrome import (
 
 @dataclass
 class AppSettings:
-    """Persistent user preferences across sessions."""
+    """Постоянные пользовательские настройки, сохраняемые между сессиями."""
     theme: str = "graphite_dark"
     last_dark_theme: str = DEFAULT_DARK_THEME
     last_light_theme: str = DEFAULT_LIGHT_THEME
@@ -106,7 +106,7 @@ class AppSettings:
 
 
 class SettingsManager:
-    """Loads and saves `AppSettings` to JSON in the user's app data directory."""
+    """Загружает и сохраняет `AppSettings` в JSON-файл в папке данных приложения пользователя."""
 
     def __init__(self, settings_path: Optional[Path] = None) -> None:
         if settings_path is None:
@@ -133,7 +133,7 @@ class SettingsManager:
 
 
 class SettingsDialog(QDialog):
-    """Comprehensive preferences dialog covering Appearance, Defaults, Grid, Simulation, Performance, and About."""
+    """Окно настроек приложения: внешний вид, значения по умолчанию, сетка, симуляция, точность и информация о программе."""
 
     def __init__(
         self,
@@ -142,8 +142,8 @@ class SettingsDialog(QDialog):
         parent: Optional[QWidget] = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle(f"{__app_name__} — Settings")
-        self.resize(580, 520)
+        self.setWindowTitle(f"{__app_name__} — Настройки")
+        self.resize(600, 540)
 
         self.settings = AppSettings.from_dict(settings.to_dict())
         self.profile_manager = profile_manager
@@ -156,18 +156,18 @@ class SettingsDialog(QDialog):
         vbox.setSpacing(10)
 
         tabs = QTabWidget(self)
-        tabs.addTab(self._build_general_tab(), "Appearance & Defaults")
-        tabs.addTab(self._build_grid_sim_tab(), "Grid, Simulation & Performance")
-        tabs.addTab(self._build_about_tab(), "Application Info")
+        tabs.addTab(self._build_general_tab(), "Внешний вид и по умолчанию")
+        tabs.addTab(self._build_grid_sim_tab(), "Сетка, симуляция и точность")
+        tabs.addTab(self._build_about_tab(), "О программе")
         vbox.addWidget(tabs, 1)
 
         footer = QHBoxLayout()
         footer.addStretch(1)
-        btn_cancel = QPushButton("Cancel", self)
+        btn_cancel = QPushButton("Отмена", self)
         btn_cancel.clicked.connect(self.reject)
         footer.addWidget(btn_cancel)
 
-        btn_save = QPushButton("Save Settings", self)
+        btn_save = QPushButton("Сохранить настройки", self)
         btn_save.setObjectName("PrimaryButton")
         btn_save.clicked.connect(self._on_save)
         footer.addWidget(btn_save)
@@ -187,10 +187,10 @@ class SettingsDialog(QDialog):
         theme_top.setSpacing(6)
 
         self.cmb_theme_category = QComboBox(page)
-        self.cmb_theme_category.setFixedWidth(96)
-        self.cmb_theme_category.addItem("All", "all")
-        self.cmb_theme_category.addItem("Dark", "dark")
-        self.cmb_theme_category.addItem("Light", "light")
+        self.cmb_theme_category.setFixedWidth(104)
+        self.cmb_theme_category.addItem("Все", "all")
+        self.cmb_theme_category.addItem("Тёмные", "dark")
+        self.cmb_theme_category.addItem("Светлые", "light")
         self.cmb_theme_category.currentIndexChanged.connect(self._populate_theme_combo)
         theme_top.addWidget(self.cmb_theme_category)
 
@@ -217,7 +217,7 @@ class SettingsDialog(QDialog):
 
         self._populate_theme_combo(select_theme=self.settings.theme)
 
-        # Window Chrome Selector (mirroring Theme Selector)
+        # Выбор стиля рамки окна (по аналогии с выбором темы)
         chrome_box = QVBoxLayout()
         chrome_box.setSpacing(6)
 
@@ -225,10 +225,10 @@ class SettingsDialog(QDialog):
         chrome_top.setSpacing(6)
 
         self.cmb_chrome_category = QComboBox(page)
-        self.cmb_chrome_category.setFixedWidth(96)
-        self.cmb_chrome_category.addItem("All", "all")
-        self.cmb_chrome_category.addItem("Custom", "custom")
-        self.cmb_chrome_category.addItem("Native", "native")
+        self.cmb_chrome_category.setFixedWidth(104)
+        self.cmb_chrome_category.addItem("Все", "all")
+        self.cmb_chrome_category.addItem("Свои", "custom")
+        self.cmb_chrome_category.addItem("Системные", "native")
         self.cmb_chrome_category.currentIndexChanged.connect(self._populate_chrome_combo)
         chrome_top.addWidget(self.cmb_chrome_category)
 
@@ -248,8 +248,8 @@ class SettingsDialog(QDialog):
         self._populate_chrome_combo(select_chrome=self.settings.window_chrome)
 
         self.cmb_units = QComboBox(page)
-        self.cmb_units.addItem("Millimeters (mm)", "mm")
-        self.cmb_units.addItem("Inches (in → converted to mm)", "in")
+        self.cmb_units.addItem("Миллиметры (мм)", "mm")
+        self.cmb_units.addItem("Дюймы (in → конвертация в мм)", "in")
         idx_u = self.cmb_units.findData(self.settings.default_units)
         if idx_u >= 0:
             self.cmb_units.setCurrentIndex(idx_u)
@@ -271,16 +271,16 @@ class SettingsDialog(QDialog):
         folder_row = QHBoxLayout()
         self.edt_export_dir = QLineEdit(self.settings.default_export_folder, page)
         folder_row.addWidget(self.edt_export_dir, 1)
-        btn_browse = QPushButton("Browse...", page)
+        btn_browse = QPushButton("Обзор...", page)
         btn_browse.clicked.connect(self._browse_folder)
         folder_row.addWidget(btn_browse)
 
-        form.addRow("UI Appearance:", theme_box)
-        form.addRow("Window Chrome:", chrome_box)
-        form.addRow("Default Display Units:", self.cmb_units)
-        form.addRow("Default Machine Profile:", self.cmb_def_machine)
-        form.addRow("Default Pen Profile:", self.cmb_def_pen)
-        form.addRow("Default Export Folder:", folder_row)
+        form.addRow("Тема оформления:", theme_box)
+        form.addRow("Рамка окна:", chrome_box)
+        form.addRow("Единицы измерения:", self.cmb_units)
+        form.addRow("Профиль принтера:", self.cmb_def_machine)
+        form.addRow("Профиль пера:", self.cmb_def_pen)
+        form.addRow("Папка экспорта:", folder_row)
         return page
 
     def _populate_theme_combo(self, _index: int = 0, select_theme: Optional[str] = None) -> None:
@@ -291,7 +291,7 @@ class SettingsDialog(QDialog):
         self.cmb_theme.blockSignals(True)
         self.cmb_theme.clear()
         for t in list_themes(category_arg):
-            rec = " (Recommended)" if t.get("recommended") else ""
+            rec = " (Рекомендуемая)" if t.get("recommended") else ""
             label = f"{t['name']}{rec} — {t['category']}"
             self.cmb_theme.addItem(label, t["id"])
 
@@ -306,16 +306,16 @@ class SettingsDialog(QDialog):
     def _update_theme_preview(self) -> None:
         theme_id = str(self.cmb_theme.currentData() or self.settings.theme)
         t = get_theme_tokens(theme_id)
-        rec = " • Recommended" if t.get("recommended") else ""
+        rec = " • Рекомендуемая" if t.get("recommended") else ""
         self.lbl_theme_desc.setText(f"[{t['category']}{rec}] {t['style_desc']}")
         swatch_keys = [
-            ("bg_window", "Main Background"),
-            ("bg_panel", "Panel Background"),
-            ("bg_surface", "Elevated Surface"),
-            ("accent_primary", "Accent"),
-            ("bg_canvas", "Canvas"),
-            ("color_selection", "Selection"),
-            ("color_critical", "Error"),
+            ("bg_window", "Основной фон"),
+            ("bg_panel", "Фон панелей"),
+            ("bg_surface", "Поверхность элементов"),
+            ("accent_primary", "Акцентный цвет"),
+            ("bg_canvas", "Рабочий стол"),
+            ("color_selection", "Выделение"),
+            ("color_critical", "Ошибка"),
         ]
         for lbl, (key, title) in zip(self._swatch_labels, swatch_keys):
             color_hex = str(t[key])
@@ -334,7 +334,7 @@ class SettingsDialog(QDialog):
         self.cmb_chrome.blockSignals(True)
         self.cmb_chrome.clear()
         for c in list_chrome_styles(category_arg):
-            rec = " (Recommended)" if c.get("recommended") else ""
+            rec = " (Рекомендуемый)" if c.get("recommended") else ""
             label = f"{c['name']}{rec} — {c['category']}"
             self.cmb_chrome.addItem(label, c["id"])
 
@@ -350,7 +350,7 @@ class SettingsDialog(QDialog):
         chrome_id = str(self.cmb_chrome.currentData() or self.settings.window_chrome)
         theme_id = str(self.cmb_theme.currentData() or self.settings.theme)
         c = get_chrome_style(chrome_id)
-        rec = " • Recommended" if c.get("recommended") else ""
+        rec = " • Рекомендуемый" if c.get("recommended") else ""
         self.lbl_chrome_desc.setText(f"[{c['category']}{rec}] {c['desc']}")
         self.chrome_preview.set_preview(chrome_id, theme_id)
 
@@ -361,20 +361,20 @@ class SettingsDialog(QDialog):
         form.setContentsMargins(14, 14, 14, 14)
         form.setSpacing(8)
 
-        self.chk_grid = QCheckBox("Show Millimeter Workspace Grid", page)
+        self.chk_grid = QCheckBox("Показывать миллиметровую сетку рабочего стола", page)
         self.chk_grid.setChecked(self.settings.show_grid)
 
-        self.chk_rulers = QCheckBox("Show Horizontal & Vertical Millimeter Rulers", page)
+        self.chk_rulers = QCheckBox("Показывать горизонтальную и вертикальную линейки", page)
         self.chk_rulers.setChecked(self.settings.show_rulers)
 
         self.spn_grid_major = QDoubleSpinBox(page)
         self.spn_grid_major.setRange(10.0, 100.0)
-        self.spn_grid_major.setSuffix(" mm")
+        self.spn_grid_major.setSuffix(" мм")
         self.spn_grid_major.setValue(self.settings.grid_major_mm)
 
         self.spn_grid_minor = QDoubleSpinBox(page)
         self.spn_grid_minor.setRange(5.0, 50.0)
-        self.spn_grid_minor.setSuffix(" mm")
+        self.spn_grid_minor.setSuffix(" мм")
         self.spn_grid_minor.setValue(self.settings.grid_minor_mm)
 
         self.spn_sim_speed = QDoubleSpinBox(page)
@@ -385,21 +385,21 @@ class SettingsDialog(QDialog):
         self.spn_precision = QDoubleSpinBox(page)
         self.spn_precision.setRange(0.01, 1.0)
         self.spn_precision.setDecimals(3)
-        self.spn_precision.setSuffix(" mm")
+        self.spn_precision.setSuffix(" мм")
         self.spn_precision.setValue(self.settings.curve_precision_mm)
 
         self.spn_autosave = QSpinBox(page)
         self.spn_autosave.setRange(15, 600)
-        self.spn_autosave.setSuffix(" sec")
+        self.spn_autosave.setSuffix(" сек")
         self.spn_autosave.setValue(self.settings.autosave_interval_sec)
 
         form.addRow("", self.chk_grid)
         form.addRow("", self.chk_rulers)
-        form.addRow("Major Grid Spacing:", self.spn_grid_major)
-        form.addRow("Minor Grid Spacing:", self.spn_grid_minor)
-        form.addRow("Default Playback Speed:", self.spn_sim_speed)
-        form.addRow("Curve Flattening Precision:", self.spn_precision)
-        form.addRow("Autosave Interval:", self.spn_autosave)
+        form.addRow("Крупный шаг сетки:", self.spn_grid_major)
+        form.addRow("Мелкий шаг сетки:", self.spn_grid_minor)
+        form.addRow("Скорость симуляции:", self.spn_sim_speed)
+        form.addRow("Точность разбивки кривых:", self.spn_precision)
+        form.addRow("Интервал автосохранения:", self.spn_autosave)
         return page
 
     def _build_about_tab(self) -> QWidget:
@@ -410,14 +410,22 @@ class SettingsDialog(QDialog):
         vbox.setSpacing(8)
 
         lbl = QLabel(
-            f"{__app_name__} v{__version__}\n"
-            f"Author: {__author__}\n\n"
-            "Dedicated native Windows desktop SVG-to-G-code preparation application "
-            "for using the Bambu Lab A1 Mini (180 × 180 mm) as a precision 2D pen plotter.\n\n"
-            "Supported Workflows:\n"
-            "• Direct MicroSD Execution (.gcode with cold-plotting safety protection)\n"
-            "• Bambu Studio Container (.gcode.3mf with MD5 checksum & slice metadata)\n"
-            "• Generic 2D Plotter G-Code (.gcode)",
+            f"{__app_name__} v{__version__}
+"
+            f"Автор: {__author__}
+
+"
+            "Специализированное десктопное приложение для Windows по подготовке файлов SVG в G-code "
+            "для использования 3D-принтера Bambu Lab A1 Mini (180 × 180 мм) в качестве точного 2D-плоттера.
+
+"
+            "Поддерживаемые режимы работы:
+"
+            "• Прямой запуск с карты MicroSD (.gcode с защитой холодного рисования)
+"
+            "• Пакет для Bambu Studio (.gcode.3mf с контрольной суммой MD5 и метаданными нарезки)
+"
+            "• Стандартный G-Code для 2D-плоттеров (.gcode)",
             page,
         )
         lbl.setWordWrap(True)
@@ -426,7 +434,7 @@ class SettingsDialog(QDialog):
         return page
 
     def _browse_folder(self) -> None:
-        folder = QFileDialog.getExistingDirectory(self, "Select Default Export Folder", self.edt_export_dir.text())
+        folder = QFileDialog.getExistingDirectory(self, "Выберите папку для экспорта по умолчанию", self.edt_export_dir.text())
         if folder:
             self.edt_export_dir.setText(folder)
 
