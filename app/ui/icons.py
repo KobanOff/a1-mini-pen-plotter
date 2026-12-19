@@ -1,4 +1,4 @@
-"""Lucide-style vector SVG icon factory for PySide6 controls (zero emojis, consistent 1.75px stroke)."""
+"""Фабрика векторных SVG-иконок в стиле Lucide для элементов управления PySide6 (без эмодзи, единая толщина штриха 1.75px)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from PySide6.QtSvg import QSvgRenderer
 from app.ui.theme import get_theme_tokens
 
 
-# Inner SVG path fragments for Lucide-style icons (24x24 viewBox)
+# Внутренние фрагменты SVG-контуров для иконок в стиле Lucide (область просмотра 24x24)
 _ICON_PATHS: dict[str, str] = {
     "file_plus": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>',
     "folder_open": '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
@@ -47,7 +47,7 @@ _ICON_PATHS: dict[str, str] = {
 
 
 def make_icon(name: str, color: str | None = None, size: int = 18) -> QIcon:
-    """Renders a named Lucide vector icon into a crisp QIcon."""
+    """Отрисовывает именованную векторную иконку Lucide в чёткий объект QIcon."""
     if color is None:
         color = str(get_theme_tokens()["text_primary"])
     body = _ICON_PATHS.get(name, _ICON_PATHS["crosshair"])
