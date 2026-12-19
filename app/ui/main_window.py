@@ -534,10 +534,7 @@ class MainWindow(QMainWindow):
             logger.exception("Не удалось загрузить файл SVG: %s", file_path)
             self.lbl_st_status.setText(f"Ошибка SVG: {exc}")
             if not self.synchronous_pipeline:
-                QMessageBox.critical(self, "Ошибка импорта SVG", f"Не удалось прочитать SVG-файл:
-{file_path}
-
-{exc}")
+                QMessageBox.critical(self, "Ошибка импорта SVG", f"Не удалось прочитать SVG-файл:\n{file_path}\n\n{exc}")
 
     def recompute_pipeline(self, synchronous: Optional[bool] = None) -> None:
         """Выполняет геометрическую трансформацию, оптимизацию траекторий, генерацию G-code
@@ -860,10 +857,7 @@ class MainWindow(QMainWindow):
             self.recompute_pipeline()
             self._rebuild_recent_menu()
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка загрузки проекта", f"Не удалось открыть файл проекта:
-{path}
-
-{exc}")
+            QMessageBox.critical(self, "Ошибка загрузки проекта", f"Не удалось открыть файл проекта:\n{path}\n\n{exc}")
 
     def action_save_project(self) -> None:
         if self.project.file_path:
@@ -904,17 +898,11 @@ class MainWindow(QMainWindow):
             box.setIcon(QMessageBox.Icon.Warning)
             box.setWindowTitle("Экспорт заблокирован — перо не откалибровано")
             box.setText(
-                f"Профиль пера «{self.project.pen_profile.name}» использует непроверенные высоты Z по умолчанию.
-
-"
+                f"Профиль пера «{self.project.pen_profile.name}» использует непроверенные высоты Z по умолчанию.\n\n"
                 f"Текущие значения (Высота рисования Z = {self.project.pen_profile.drawing_z_mm:.2f} мм, "
                 f"Подъём пера Z = {self.project.pen_profile.pen_up_z_mm:.2f} мм) являются ориентировочными "
-                "и НЕ были физически откалиброваны на вашем Bambu Lab A1 Mini.
-
-"
-                "Запуск с непроверенной высотой Z может привести к удару о стол или поломке стержня.
-
-"
+                "и НЕ были физически откалиброваны на вашем Bambu Lab A1 Mini.\n\n"
+                "Запуск с непроверенной высотой Z может привести к удару о стол или поломке стержня.\n\n"
                 "Запустите Мастер калибровки пера для поиска реального касания "
                 "или включите режим «Рисование в воздухе (+15 мм)» для безопасного тестового прогона."
             )
@@ -944,9 +932,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(
                 self,
                 "Экспорт заблокирован проверкой безопасности",
-                f"Невозможно экспортировать готовый G-code: обнаружено критических ошибок безопасности — {self.current_validation.critical_count}.
-
-"
+                f"Невозможно экспортировать готовый G-code: обнаружено критических ошибок безопасности — {self.current_validation.critical_count}.\n\n"
                 "Проверьте точные координаты и команды в инспекторе безопасности.",
             )
             self.action_open_validation_inspector(0)
@@ -974,12 +960,8 @@ class MainWindow(QMainWindow):
             QMessageBox.information(
                 self,
                 "Экспорт G-Code выполнен",
-                f"Проверенный G-code для плоттера сохранён в:
-{path}
-
-"
-                f"Режим работы: {self.project.workflow_mode.value}
-"
+                f"Проверенный G-code для плоттера сохранён в:\n{path}\n\n"
+                f"Режим работы: {self.project.workflow_mode.value}\n"
                 "Не забудьте вручную проверить зазор пера перед запуском печати.",
             )
         except SafetyExportBlockedError as err:
@@ -1030,10 +1012,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(
                 self,
                 "Пакет Bambu 3MF экспортирован",
-                f"Совместимый с Bambu Studio пакет сохранён в:
-{path}
-
-"
+                f"Совместимый с Bambu Studio пакет сохранён в:\n{path}\n\n"
                 "Содержит Metadata/plate_1.gcode, контрольную сумму MD5, slice_info.config и миниатюру стола.",
             )
         except SafetyExportBlockedError as err:
@@ -1056,8 +1035,7 @@ class MainWindow(QMainWindow):
                 self.project.machine_profile,
                 self.project.pen_profile,
             )
-            QMessageBox.information(self, "Оптимизированный SVG экспортирован", f"Оптимизированный SVG сохранён в:
-{path}")
+            QMessageBox.information(self, "Оптимизированный SVG экспортирован", f"Оптимизированный SVG сохранён в:\n{path}")
 
     def action_export_report(self) -> None:
         if not self.project.toolpath_moves:
@@ -1077,8 +1055,7 @@ class MainWindow(QMainWindow):
                 self.project.pen_profile,
                 self.current_stats,
             )
-            QMessageBox.information(self, "Отчёт безопасности экспортирован", f"Отчёт проверки сохранён в:
-{path}")
+            QMessageBox.information(self, "Отчёт безопасности экспортирован", f"Отчёт проверки сохранён в:\n{path}")
 
     def action_export_preview_png(self) -> None:
         if not self.project.toolpath_moves:
@@ -1096,8 +1073,7 @@ class MainWindow(QMainWindow):
                 self.project.toolpath_moves,
                 self.project.machine_profile,
             )
-            QMessageBox.information(self, "Превью экспортировано", f"Изображение превью сохранено в:
-{path}")
+            QMessageBox.information(self, "Превью экспортировано", f"Изображение превью сохранено в:\n{path}")
 
     def action_open_calibration_wizard(self) -> None:
         dlg = PenCalibrationWizard(
@@ -1151,8 +1127,8 @@ class MainWindow(QMainWindow):
         t = get_theme_tokens()
         next_mode = "тёмную" if t["is_light"] else "светлую"
         self.theme_switch.setToolTip(
-            f"Режим темы: {t['category']} ({t['name']})
-Нажмите, чтобы плавно переключиться на {next_mode} тему"
+            f"Режим темы: {t['category']} ({t['name']})\n"
+            f"Нажмите, чтобы плавно переключиться на {next_mode} тему"
         )
 
     def _apply_theme(self, theme_name: str) -> None:
@@ -1239,8 +1215,8 @@ class MainWindow(QMainWindow):
         ans = QMessageBox.question(
             self,
             "Доступно автосохранение",
-            "Обнаружена несохранённая сессия проекта после предыдущего закрытия.
-Хотите восстановить её?",
+            "Обнаружена несохранённая сессия проекта после предыдущего закрытия.\n"
+            "Хотите восстановить её?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if ans == QMessageBox.StandardButton.Yes:
