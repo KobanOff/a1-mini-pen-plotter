@@ -29,3 +29,4 @@ class TransformChangeCommand(QUndoCommand):
 
     def redo(self) -> None:
         self.apply_callback(DocumentTransform.from_dict(self.new_transform.to_dict()))
+
