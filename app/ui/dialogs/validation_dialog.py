@@ -175,7 +175,6 @@ class ValidationAndGcodeDialog(QDialog):
             f"{idx:5d} | {line}"
             for idx, line in enumerate(self.gcode_text.splitlines(), start=1)
         ]
-        editor.setPlainText("
-".join(numbered_lines))
+        editor.setPlainText("\n".join(numbered_lines))
         vbox.addWidget(editor, 1)
         return page
