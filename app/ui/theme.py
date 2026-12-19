@@ -1,4 +1,4 @@
-"""Three-layer design token system and Qt Stylesheet (QSS) for A1 Mini Pen Plotter."""
+"""Трёхслойная система дизайн-токенов и таблиц стилей Qt (QSS) для A1 Mini Pen Plotter."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def _relative_luminance(hex_color: str) -> float:
 
 
 def _contrast_text(bg_hex: str) -> str:
-    """Returns dark or light foreground color with high contrast against bg_hex."""
+    """Возвращает тёмный или светлый цвет текста с высоким контрастом относительно bg_hex."""
     return "#09110B" if _relative_luminance(bg_hex) > 0.50 else "#FFFFFF"
 
 
@@ -151,7 +151,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "emerald_matrix",
         "Emerald Matrix",
         "Dark",
-        "Futuristic, technological, terminal-inspired",
+        "Футуристичный, технологичный, в стиле терминала",
         bg_window="#080D0A",
         bg_panel="#111B14",
         bg_surface="#1B3022",
@@ -170,7 +170,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "arctic_blue",
         "Arctic Blue",
         "Dark",
-        "Modern industrial, futuristic, clean",
+        "Современный индустриальный, футуристичный, чистый",
         bg_window="#080F19",
         bg_panel="#111E2D",
         bg_surface="#1D344A",
@@ -188,7 +188,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "industrial_amber",
         "Industrial Amber",
         "Dark",
-        "Industrial machinery, CNC equipment, engineering tools",
+        "Промышленное оборудование, станки с ЧПУ, инженерные инструменты",
         bg_window="#101010",
         bg_panel="#1B1B1B",
         bg_surface="#303030",
@@ -206,7 +206,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "crimson_night",
         "Crimson Night",
         "Dark",
-        "Aggressive, sophisticated, dark",
+        "Выразительный, строгий, тёмный",
         bg_window="#100909",
         bg_panel="#211010",
         bg_surface="#391818",
@@ -224,7 +224,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "deep_ocean",
         "Deep Ocean",
         "Dark",
-        "Minimalist, elegant, modern technology",
+        "Минималистичный, элегантный, современные технологии",
         bg_window="#071211",
         bg_panel="#102321",
         bg_surface="#1A3835",
@@ -242,7 +242,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "phosphor_crt",
         "Phosphor CRT",
         "Dark",
-        "Retro computing, vintage terminals, monochrome",
+        "Ретро-компьютеры, винтажные терминалы, монохром",
         bg_window="#050805",
         bg_panel="#101810",
         bg_surface="#193019",
@@ -260,7 +260,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "midnight_purple",
         "Midnight Purple",
         "Dark",
-        "Premium, futuristic, sophisticated",
+        "Премиальный, футуристичный, утончённый",
         bg_window="#0D0B14",
         bg_panel="#171322",
         bg_surface="#241D35",
@@ -278,7 +278,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "slate_steel",
         "Slate Steel",
         "Dark",
-        "Professional CAD, mechanical engineering, industrial design",
+        "Профессиональный CAD, машиностроение, промышленный дизайн",
         bg_window="#171B20",
         bg_panel="#222830",
         bg_surface="#303944",
@@ -296,7 +296,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "warm_paper",
         "Warm Paper",
         "Light",
-        "Traditional technical drawing, paper, blueprint design",
+        "Традиционное техническое черчение, бумага, стиль чертежей",
         bg_window="#F5F1E8",
         bg_panel="#E8E0D0",
         bg_surface="#FFFDF7",
@@ -314,7 +314,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "platinum",
         "Platinum",
         "Light",
-        "Professional, minimalist, clean industrial software",
+        "Профессиональный, минималистичный, чистый промышленный софт",
         bg_window="#F7F8FA",
         bg_panel="#E5E8EC",
         bg_surface="#FFFFFF",
@@ -332,7 +332,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "solarized_light",
         "Solarized Light",
         "Light",
-        "Classic developer environment, balanced, low contrast",
+        "Классическая среда разработчика, сбалансированная, мягкий контраст",
         bg_window="#FDF6E3",
         bg_panel="#EEE8D5",
         bg_surface="#FFFAEB",
@@ -350,7 +350,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "graphite_dark",
         "Graphite Dark",
         "Dark",
-        "Classic CAD dark engineering theme",
+        "Классическая тёмная инженерная тема CAD",
         bg_window="#14171C",
         bg_panel="#1A1E24",
         bg_surface="#22272F",
@@ -368,7 +368,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "slate_engineering",
         "Slate Engineering",
         "Dark",
-        "Classic slate engineering dark theme",
+        "Классическая сланцевая тёмная инженерная тема",
         bg_window="#1B2028",
         bg_panel="#222832",
         bg_surface="#2B323F",
@@ -384,7 +384,7 @@ THEMES: dict[str, dict[str, Any]] = {
     ),
 }
 
-# Preserve existing alias references if imported anywhere
+# Сохраняем существующие псевдонимы на случай импорта в других модулях
 TOKENS_DARK = THEMES["graphite_dark"]
 TOKENS_SLATE = THEMES["slate_engineering"]
 
@@ -395,13 +395,13 @@ _ACTIVE_THEME_NAME: str = "graphite_dark"
 
 
 def get_theme_tokens(theme_name: str | None = None) -> dict[str, Any]:
-    """Returns semantic token dictionary for the requested or active theme."""
+    """Возвращает словарь семантических токенов для запрошенной или активной темы."""
     key = theme_name or _ACTIVE_THEME_NAME
     return THEMES.get(key, THEMES["graphite_dark"])
 
 
 def set_active_theme(theme_name: str) -> dict[str, Any]:
-    """Sets the module-level active theme key and returns its token dictionary."""
+    """Устанавливает ключ активной темы на уровне модуля и возвращает её словарь токенов."""
     global _ACTIVE_THEME_NAME
     if theme_name in THEMES:
         _ACTIVE_THEME_NAME = theme_name
@@ -419,7 +419,7 @@ def is_light_theme(theme_name: str | None = None) -> bool:
 
 
 def list_themes(category: str | None = None) -> list[dict[str, Any]]:
-    """Returns theme definitions optionally filtered by 'Dark' or 'Light'."""
+    """Возвращает определения тем, при необходимости отфильтрованные по 'Dark' или 'Light'."""
     items = list(THEMES.values())
     if category:
         cat_lower = category.lower()
@@ -428,7 +428,7 @@ def list_themes(category: str | None = None) -> list[dict[str, Any]]:
 
 
 def build_palette(theme_name: str = "graphite_dark") -> QPalette:
-    """Builds a full QPalette from semantic theme tokens to eliminate OS light/dark bleed-through."""
+    """Создаёт полную палитру QPalette из токенов темы для исключения просвечивания системных цветов ОС."""
     t = get_theme_tokens(theme_name)
     pal = QPalette()
 
@@ -472,13 +472,13 @@ def build_palette(theme_name: str = "graphite_dark") -> QPalette:
 
 
 def build_stylesheet(theme_name: str = "graphite_dark") -> str:
-    """Generates the complete Qt Stylesheet (QSS) from semantic design tokens."""
+    """Генерирует полную таблицу стилей Qt (QSS) из семантических дизайн-токенов."""
     t = set_active_theme(theme_name)
     sys_font = get_system_font_family()
     mono_font = get_mono_font_family()
 
     return f"""
-    /* Global Window & Typography */
+    /* Главное окно и типографика */
     QMainWindow, QDialog {{
         background-color: {t['bg_window']};
         color: {t['text_primary']};
@@ -512,7 +512,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         border-radius: 4px;
     }}
 
-    /* Custom Window Chrome */
+    /* Пользовательская рамка окна */
     QFrame#WindowChromeRoot {{
         background-color: {t['bg_panel']};
         border-bottom: 1px solid {t['border_subtle']};
@@ -528,7 +528,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         font-weight: 600;
     }}
 
-    /* Scroll Areas (prevent OS light viewport bleed-through) */
+    /* Области прокрутки (предотвращение просвечивания светлого фона ОС) */
     QScrollArea {{
         background-color: transparent;
         border: none;
@@ -542,13 +542,13 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         background-color: {t['bg_panel']};
     }}
 
-    /* Top Toolbar */
+    /* Верхняя панель инструментов */
     QFrame#TopToolbar {{
         background-color: {t['bg_panel']};
         border-bottom: 1px solid {t['border_subtle']};
     }}
 
-    /* Sidebars & Inspector Containers */
+    /* Боковые панели и контейнеры инспектора */
     QFrame#SidebarContainer, QFrame#InspectorContainer, QFrame#SimulatorBar {{
         background-color: {t['bg_panel']};
         border: 1px solid {t['border_subtle']};
@@ -596,7 +596,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         font-size: 11px;
     }}
 
-    /* Buttons */
+    /* Кнопки */
     QPushButton, QToolButton {{
         background-color: {t['bg_surface']};
         color: {t['text_primary']};
@@ -655,7 +655,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         background-color: {t['danger_hover']};
     }}
 
-    /* Inputs, SpinBoxes, ComboBoxes */
+    /* Поля ввода, счётчики и выпадающие списки */
     QLineEdit, QDoubleSpinBox, QSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{
         background-color: {t['bg_input']};
         color: {t['text_primary']};
@@ -686,7 +686,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         selection-color: {t['accent_contrast']};
     }}
 
-    /* Tab Widget */
+    /* Виджет вкладок */
     QTabWidget {{
         background-color: {t['bg_panel']};
     }}
@@ -730,7 +730,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         font-weight: 600;
     }}
 
-    /* Trees, Lists, Tables */
+    /* Деревья, списки и таблицы */
     QTreeWidget, QListWidget, QTableWidget {{
         background-color: {t['bg_input']};
         border: 1px solid {t['border_subtle']};
@@ -762,7 +762,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         font-weight: 600;
     }}
 
-    /* Sliders & Progress Bars */
+    /* Ползунки и индикаторы прогресса */
     QSlider::groove:horizontal {{
         height: 4px;
         background: {t['bg_input']};
@@ -784,7 +784,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         border-radius: 7px;
     }}
 
-    /* ScrollBars */
+    /* Полосы прокрутки */
     QScrollBar:vertical {{
         background: {t['bg_panel']};
         width: 10px;
@@ -841,7 +841,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         background: {t['bg_panel']};
     }}
 
-    /* CheckBox */
+    /* Флажки (CheckBox) */
     QCheckBox {{
         spacing: 6px;
         color: {t['text_primary']};
@@ -860,7 +860,7 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         border-color: {t['accent_primary']};
     }}
 
-    /* Splitter */
+    /* Разделитель (Splitter) */
     QSplitter {{
         background-color: {t['bg_window']};
     }}
@@ -873,14 +873,14 @@ def build_stylesheet(theme_name: str = "graphite_dark") -> str:
         background-color: {t['accent_primary']};
     }}
 
-    /* Status Bar */
+    /* Строка состояния */
     QStatusBar {{
         background-color: {t['bg_panel']};
         border-top: 1px solid {t['border_subtle']};
         color: {t['text_secondary']};
     }}
 
-    /* Menu Bar & Dropdown Menus */
+    /* Строка меню и выпадающие списки меню */
     QMenuBar {{
         background-color: {t['bg_panel']};
         color: {t['text_primary']};
