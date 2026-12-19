@@ -297,7 +297,7 @@ class BuildPlateCanvas(QWidget):
         main_layout.addLayout(top_row)
         main_layout.addStretch(1)
 
-        def _update_resize_tool_tooltip(self) -> None:
+    def _update_resize_tool_tooltip(self) -> None:
         mode_label = "Пропорциональный масштаб (сохранять пропорции)" if self.is_proportional_scale else "Свободный масштаб (растяжение X/Y)"
         self.btn_resize_tool.setToolTip(
             f"Инструмент изменения размера / масштаба (R)\n"
