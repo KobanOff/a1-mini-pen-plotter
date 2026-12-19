@@ -1,4 +1,4 @@
-"""A1 Mini Pen Plotter — Native Desktop SVG-to-G-Code Preparation Application."""
+"""A1 Mini Pen Plotter — нативное десктопное приложение для подготовки G-кода из SVG."""
 
 __version__ = "3.11.3"
 __app_name__ = "A1 Mini Pen Plotter"
