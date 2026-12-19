@@ -1,61 +1,61 @@
-# Architecture & Bambu Lab A1 Mini G-Code Workflow
+# Архитектура и рабочий процесс генерации G-кода для Bambu Lab A1 Mini
 
-## 1. Modular Architecture
+## 1. Модульная архитектура
 
 ```text
 A1-Mini-Pen-Plotter/
 ├── app/
-│   ├── main.py                      # Application entry point, CLI flags, logging setup
+│   ├── main.py                      # Точка входа приложения, флаги командной строки, настройка логирования
 │   ├── ui/
-│   │   ├── main_window.py           # Main desktop shell, menu bar, toolbar, status bar, pipeline coordinator
-│   │   ├── canvas.py                # 180x180mm interactive CAD build plate, rulers, grid, gizmos, simulator overlay
-│   │   ├── theme.py                 # Three-layer design token system & dark engineering Qt Stylesheet (QSS)
-│   │   ├── icons.py                 # Vector Lucide-style SVG icon renderer
-│   │   ├── undo_commands.py         # QUndoCommand implementations for interactive transforms
+│   │   ├── main_window.py           # Главное окно программы, строка меню, панель инструментов, строка состояния, координатор конвейера
+│   │   ├── canvas.py                # Интерактивный CAD-стол 180×180 мм, линейки, сетка, маркеры управления, слой симулятора
+│   │   ├── theme.py                 # Трёхуровневая система дизайн-токенов и тёмная инженерная таблица стилей Qt (QSS)
+│   │   ├── icons.py                 # Отрисовщик векторных SVG-иконок в стиле Lucide
+│   │   ├── undo_commands.py         # Реализации QUndoCommand для интерактивных трансформаций
 │   │   ├── panels/
-│   │   │   ├── left_sidebar.py      # Project, Layers, Machine Config, Pen Setup, and Export tabs
-│   │   │   ├── right_inspector.py   # Dimensions, X/Y Position, Scale, Rotation, Fill & Optimization controls
-│   │   │   └── simulator_bar.py     # Playback transport controls, speed selector, and live G-code readout
+│   │   │   ├── left_sidebar.py      # Вкладки «Проект», «Слои», «Принтер», «Перо» и «Экспорт»
+│   │   │   ├── right_inspector.py   # Управление размерами, позицией X/Y, масштабом, поворотом, штриховкой и оптимизацией
+│   │   │   └── simulator_bar.py     # Управление воспроизведением симуляции, выбор скорости и живой вывод G-кода
 │   │   └── dialogs/
-│   │       ├── calibration_wizard.py # 6-Step guided Pen Calibration Wizard
-│   │       ├── validation_dialog.py  # Safety Validation Report & numbered G-code Viewer
-│   │       └── settings_dialog.py    # Persistent application preferences window
+│   │       ├── calibration_wizard.py # Пошаговый мастер калибровки пера из 6 шагов
+│   │       ├── validation_dialog.py  # Отчёт о проверке безопасности и нумерованный просмотрщик G-кода
+│   │       └── settings_dialog.py    # Окно постоянных настроек приложения
 │   ├── core/
-│   │   ├── models.py                # Dataclasses for SVG elements, transforms, moves, and statistics
-│   │   ├── svg_parser.py            # XML/SVG parser with affine matrices, viewBox, units, CSS, and text-to-path
-│   │   ├── coordinate_system.py     # Y-axis inversion (SVG Y-down -> Printer Y-up) and plate-to-machine mapping
-│   │   ├── geometry.py              # Adaptive Bézier/Arc flattening, Shapely hatching, and contour offsetting
-│   │   ├── path_optimizer.py        # Nearest-Neighbor, 2-Opt local search, direction reversal, and path merging
-│   │   ├── gcode_generator.py       # Independent G-code engine with workflow compatibility templates
-│   │   └── simulator.py             # Time-interpolated trajectory playback state machine
+│   │   ├── models.py                # Структуры данных (dataclasses) для элементов SVG, трансформаций, перемещений и статистики
+│   │   ├── svg_parser.py            # Парсер XML/SVG с аффинными матрицами, viewBox, единицами измерения, CSS и преобразованием текста в контуры
+│   │   ├── coordinate_system.py     # Инверсия оси Y (SVG Y-вниз -> Принтер Y-вверх) и привязка стола к координатам станка
+│   │   ├── geometry.py              # Адаптивная аппроксимация кривых Безье и дуг, штриховка Shapely и смещение контуров
+│   │   ├── path_optimizer.py        # Алгоритм ближайшего соседа, локальный поиск 2-Opt, разворот направлений и объединение путей
+│   │   ├── gcode_generator.py       # Независимый генератор G-кода с шаблонами совместимости рабочих процессов
+│   │   └── simulator.py             # Конечный автомат воспроизведения траектории с интерполяцией по времени
 │   ├── machine/
-│   │   ├── a1_mini.py               # Bambu Lab A1 Mini hardware profile and cold-plotting G-code templates
-│   │   ├── profiles.py              # Persistent JSON manager for Machine and Pen profiles
-│   │   └── safety.py                # Mandatory validator blocking unsafe coordinates, speeds, and commands
+│   │   ├── a1_mini.py               # Аппаратный профиль Bambu Lab A1 Mini и шаблоны «холодного» рисования G-кода
+│   │   ├── profiles.py              # Менеджер JSON-профилей принтера и перьев с сохранением на диск
+│   │   └── safety.py                # Обязательный валидатор, блокирующий небезопасные координаты, скорости и команды
 │   ├── export/
-│   │   ├── gcode_exporter.py        # .gcode, .gcode.3mf, optimized .svg, validation report, and PNG exporters
-│   │   └── project_exporter.py      # .a1plot JSON project serialization, autosave, and crash recovery
-│   └── resources/                   # Generated application logo.svg and multi-resolution icon.ico
-├── profiles/                        # JSON machine and pen profile definitions
-├── examples/                        # 11 test & sample SVGs + generated sample outputs
-├── tests/                           # Automated pytest suite (engine + UI integration tests)
-├── docs/                            # Screenshots and technical documentation
-├── scripts/                         # Asset generator, screenshot helper, and Windows installer scripts
+│   │   ├── gcode_exporter.py        # Экспорт в .gcode, .gcode.3mf, оптимизированный .svg, отчёт проверки и PNG
+│   │   └── project_exporter.py      # Сериализация проектов .a1plot в JSON, автосохранение и восстановление после сбоев
+│   └── resources/                   # Сгенерированный логотип приложения logo.svg и многоразмерная иконка icon.ico
+├── profiles/                        # JSON-файлы профилей принтера и перьев
+├── examples/                        # 11 тестовых и демонстрационных SVG-файлов + готовые примеры вывода
+├── tests/                           # Набор автоматических тестов pytest (движок + интеграционные тесты UI)
+├── docs/                            # Скриншоты и техническая документация
+├── scripts/                         # Генератор ресурсов, помощник создания скриншотов и скрипты установщика Windows
 ├── requirements.txt
 ├── A1_Mini_Pen_Plotter.spec
 └── build_windows.bat
 ```
 
-## 2. Coordinate Conversion Pipeline
+## 2. Конвейер преобразования координат
 
-1. **SVG Local Space → SVG Millimeter Space (`SvgParser`)**:
-   - Evaluates root `width`, `height`, and `viewBox` (`preserveAspectRatio`) into a root $3 \times 3$ scaling matrix.
-   - Accumulates nested `<g transform="...">` and element `transform` matrices via homogeneous matrix multiplication.
-   - Flattens curves (`C`, `S`, `Q`, `T`, `A`, `<circle>`, `<ellipse>`, rounded `<rect>`) using adaptive local tolerance scaled by the inverse of the matrix singular value.
-2. **SVG Millimeter Space (Y-Down) → Build Plate Space (Y-Up) (`CoordinateTransformer`)**:
-   - Inverts the Y-axis ($y_{\text{plate}} = H_{\text{ref}} - y_{\text{svg}}$) so top-left SVG coordinates map accurately to front-left `(0,0)` build plate coordinates without mirroring the artwork.
-   - Applies user scaling (`scale_x`, `scale_y`), mirroring (`mirror_x`, `mirror_y`), and rotation (`rotation_deg`) around the drawing center, then translates to `(pos_x_mm, pos_y_mm)`.
-3. **Build Plate Space → Machine G-Code Space (`plate_to_machine_xy`)**:
-   - Applies machine coordinate offsets (`coord_offset_x_mm`, `coord_offset_y_mm`) and active pen calibration offsets (`x_offset_mm`, `y_offset_mm`).
-4. **Safety Verification (`SafetyValidator`)**:
-   - Verifies every generated `ToolpathMove` and every line of the generated G-code before allowing executable export.
+1. **Локальное пространство SVG → Миллиметровое пространство SVG (`SvgParser`)**:
+   - Вычисляет корневые атрибуты `width`, `height` и `viewBox` (`preserveAspectRatio`) в корневую матрицу масштабирования $3 	imes 3$.
+   - Накапливает вложенные матрицы `<g transform="...">` и атрибуты `transform` элементов через умножение однородных матриц.
+   - Преобразует кривые (`C`, `S`, `Q`, `T`, `A`, `<circle>`, `<ellipse>`, скруглённый `<rect>`) в ломаные линии с использованием адаптивного локального допуска, масштабируемого обратно пропорционально сингулярному значению матрицы.
+2. **Миллиметровое пространство SVG (ось Y вниз) → Пространство рабочего стола (ось Y вверх) (`CoordinateTransformer`)**:
+   - Инвертирует ось Y ($y_{	ext{plate}} = H_{	ext{ref}} - y_{	ext{svg}}$), чтобы координаты верхнего левого угла SVG точно соответствовали переднему левому углу `(0,0)` рабочего стола без зеркального отражения рисунка.
+   - Применяет пользовательское масштабирование (`scale_x`, `scale_y`), отражение (`mirror_x`, `mirror_y`) и поворот (`rotation_deg`) вокруг центра рисунка, а затем смещает в позицию `(pos_x_mm, pos_y_mm)`.
+3. **Пространство рабочего стола → Машинное пространство G-кода (`plate_to_machine_xy`)**:
+   - Применяет смещения координат принтера (`coord_offset_x_mm`, `coord_offset_y_mm`) и калибровочные смещения активного пера (`x_offset_mm`, `y_offset_mm`).
+4. **Проверка безопасности (`SafetyValidator`)**:
+   - Проверяет каждое сгенерированное перемещение `ToolpathMove` и каждую строку итогового G-кода перед разрешением на экспорт файла.
