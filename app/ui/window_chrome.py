@@ -1,4 +1,4 @@
-"""Cross-platform Custom Window Chrome system for Windows, macOS, and Linux."""
+"""Кроссплатформенная система пользовательского оформления окна (Custom Window Chrome) для Windows, macOS и Linux."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from app.ui.theme import get_theme_tokens
 CHROME_STYLES: dict[str, dict[str, Any]] = {
     "minimal_flat": {
         "id": "minimal_flat",
-        "name": "Minimal Flat",
+        "name": "Минималистичный плоский",
         "category": "Custom",
         "recommended": True,
         "layout": "stacked",
@@ -43,11 +43,11 @@ CHROME_STYLES: dict[str, dict[str, Any]] = {
         "close_always_red": False,
         "top_accent_bar": False,
         "height": 32,
-        "desc": "Clean flat titlebar with crisp monochrome glyphs and subtle hover highlight",
+        "desc": "Лаконичный плоский заголовок с чёткими монохромными значками и мягкой подсветкой при наведении",
     },
     "modern_red_pill": {
         "id": "modern_red_pill",
-        "name": "Modern Pill Close",
+        "name": "Современный со скруглённым закрытием",
         "category": "Custom",
         "recommended": False,
         "layout": "stacked",
@@ -57,11 +57,11 @@ CHROME_STYLES: dict[str, dict[str, Any]] = {
         "close_always_red": True,
         "top_accent_bar": False,
         "height": 34,
-        "desc": "Modern rounded-pill close highlight with soft rounded window controls",
+        "desc": "Современный стиль с выделенной скруглённой кнопкой закрытия и мягкими кнопками управления окном",
     },
     "capsule_buttons": {
         "id": "capsule_buttons",
-        "name": "Capsule Control Tiles",
+        "name": "Капсульные кнопки управления",
         "category": "Custom",
         "recommended": False,
         "layout": "stacked",
@@ -71,11 +71,11 @@ CHROME_STYLES: dict[str, dict[str, Any]] = {
         "close_always_red": True,
         "top_accent_bar": False,
         "height": 36,
-        "desc": "Elevated capsule control tiles with a permanent crimson close button",
+        "desc": "Объёмные капсульные плитки управления окном с постоянно активной красной кнопкой закрытия",
     },
     "macos_traffic": {
         "id": "macos_traffic",
-        "name": "macOS Traffic Lights",
+        "name": "Светофор macOS",
         "category": "Custom",
         "recommended": False,
         "layout": "stacked",
@@ -85,11 +85,11 @@ CHROME_STYLES: dict[str, dict[str, Any]] = {
         "close_always_red": True,
         "top_accent_bar": False,
         "height": 34,
-        "desc": "Left-aligned circular traffic-light buttons with centered title (cross-platform)",
+        "desc": "Круглые кнопки-светофоры слева с заголовком по центру (кроссплатформенный стиль)",
     },
     "cad_unified": {
         "id": "cad_unified",
-        "name": "CAD Unified Studio",
+        "name": "Единая студия CAD",
         "category": "Custom",
         "recommended": False,
         "layout": "unified",
@@ -99,11 +99,11 @@ CHROME_STYLES: dict[str, dict[str, Any]] = {
         "close_always_red": False,
         "top_accent_bar": False,
         "height": 36,
-        "desc": "Single-row header integrating menu bar, centered title, and controls to maximize canvas",
+        "desc": "Однострочный заголовок, объединяющий меню, название по центру и кнопки управления для увеличения рабочего поля",
     },
     "cyber_accent": {
         "id": "cyber_accent",
-        "name": "Accent Edge Strip",
+        "name": "Акцентная верхняя полоса",
         "category": "Custom",
         "recommended": False,
         "layout": "stacked",
@@ -113,11 +113,11 @@ CHROME_STYLES: dict[str, dict[str, Any]] = {
         "close_always_red": False,
         "top_accent_bar": True,
         "height": 34,
-        "desc": "Technical CAD header with 2px top accent strip and crisp geometric controls",
+        "desc": "Технический CAD-заголовок с акцентной полосой 2 пкс сверху и строгими геометрическими кнопками",
     },
     "floating_glass": {
         "id": "floating_glass",
-        "name": "Soft Circular Floating",
+        "name": "Мягкие круглые кнопки",
         "category": "Custom",
         "recommended": False,
         "layout": "stacked",
@@ -127,11 +127,11 @@ CHROME_STYLES: dict[str, dict[str, Any]] = {
         "close_always_red": False,
         "top_accent_bar": False,
         "height": 36,
-        "desc": "Spacious centered titlebar with soft circular window control buttons",
+        "desc": "Просторный заголовок по центру с мягкими круглыми кнопками управления окном",
     },
     "native": {
         "id": "native",
-        "name": "System Native OS Frame",
+        "name": "Стандартная рамка системы (ОС)",
         "category": "Native",
         "recommended": False,
         "layout": "native",
@@ -141,7 +141,7 @@ CHROME_STYLES: dict[str, dict[str, Any]] = {
         "close_always_red": False,
         "top_accent_bar": False,
         "height": 0,
-        "desc": "Standard OS window frame & titlebar (Windows DWM / macOS Aqua / Linux WM)",
+        "desc": "Стандартная системная рамка и заголовок окна (Windows DWM / macOS Aqua / Linux WM)",
     },
 }
 
@@ -173,7 +173,7 @@ def _draw_chrome_glyph(
     color: QColor,
     stroke_w: float = 1.35,
 ) -> None:
-    """Draws pixel-crisp vector window control glyphs independent of OS fonts."""
+    """Отрисовывает попиксельно чёткие векторные значки управления окном независимо от шрифтов ОС."""
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
     pen = QPen(color, stroke_w, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.MiterJoin)
@@ -211,7 +211,7 @@ def _draw_chrome_glyph(
 
 
 class _ChromeControlButton(QPushButton):
-    """Cross-platform painted window control button supporting multiple chrome designs."""
+    """Кроссплатформенная отрисовываемая кнопка управления окном с поддержкой разных стилей оформления."""
 
     def __init__(self, kind: str, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -301,7 +301,7 @@ class _ChromeControlButton(QPushButton):
             painter.end()
             return
 
-        # Rectangular / pill / capsule / circle styles
+        # Прямоугольный, скруглённый, капсульный и круглый стили
         is_close = self.kind == "close"
         always_red = bool(cfg["close_always_red"]) and is_close
 
@@ -346,7 +346,7 @@ class _ChromeControlButton(QPushButton):
             elif self._hovered:
                 bg_color = QColor(t["bg_surface_hover"])
                 border_color = QColor(t["border_default"])
-        else:  # "flat" or "sharp"
+        else:  # "flat" или "sharp"
             inner = rect.adjusted(0.5, 0.5, -0.5, -0.5)
             radius = 0.0 if shape == "sharp" else 4.0
             if is_close and (self._hovered or self._pressed):
@@ -371,7 +371,7 @@ class _ChromeControlButton(QPushButton):
 
 
 class _TrafficGroupWidget(QWidget):
-    """Groups window control buttons so macOS traffic lights can show glyphs on group hover."""
+    """Группирует кнопки управления окном, чтобы светофоры macOS отображали значки при наведении на всю группу."""
 
     def __init__(self, buttons: list[_ChromeControlButton], parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -390,7 +390,7 @@ class _TrafficGroupWidget(QWidget):
 
 
 class FramelessResizeFilter(QObject):
-    """Cross-platform 8-edge resize handler for frameless QMainWindow (Windows, macOS, Linux)."""
+    """Кроссплатформенный обработчик изменения размера безрамочного окна по 8 краям (Windows, macOS, Linux)."""
 
     RESIZE_MARGIN = 6
 
@@ -489,7 +489,7 @@ class FramelessResizeFilter(QObject):
                 wh = self._win.windowHandle()
                 if wh is not None and hasattr(wh, "startSystemResize") and wh.startSystemResize(edges):
                     return True
-                # Manual fallback if OS/QPA doesn't support startSystemResize
+                # Ручной запасной режим, если ОС или QPA не поддерживает startSystemResize
                 self._resizing = True
                 self._resize_edges = edges
                 self._press_global = global_pos
@@ -509,7 +509,7 @@ class FramelessResizeFilter(QObject):
 
 
 class CustomWindowChrome(QFrame):
-    """Cross-platform custom titlebar + integrated menu bar container for QMainWindow."""
+    """Кроссплатформенный заголовок окна со встроенной строкой меню для QMainWindow."""
 
     def __init__(self, main_window: QMainWindow, menubar: QMenuBar, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -524,13 +524,13 @@ class CustomWindowChrome(QFrame):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
-        # Optional 2px top accent bar (used by cyber_accent style)
+        # Необязательная верхняя акцентная полоса 2 пкс (используется в стиле cyber_accent)
         self._accent_strip = QFrame(self)
         self._accent_strip.setFixedHeight(2)
         self._accent_strip.setVisible(False)
         outer.addWidget(self._accent_strip)
 
-        # Title bar row
+        # Строка заголовка окна
         self.title_bar = QFrame(self)
         self.title_bar.setObjectName("WindowTitleBar")
         self._tb_layout = QHBoxLayout(self.title_bar)
@@ -538,7 +538,7 @@ class CustomWindowChrome(QFrame):
         self._tb_layout.setSpacing(6)
         outer.addWidget(self.title_bar)
 
-        # App Icon & Title Label
+        # Значок приложения и надпись заголовка
         self._icon_lbl = QLabel(self.title_bar)
         self._icon_lbl.setFixedSize(18, 18)
         self._tb_layout.addWidget(self._icon_lbl)
@@ -547,14 +547,14 @@ class CustomWindowChrome(QFrame):
         self._title_lbl.setObjectName("WindowTitleText")
         self._tb_layout.addWidget(self._title_lbl)
 
-        # Window Control Buttons
+        # Кнопки управления окном
         self.btn_minimize = _ChromeControlButton("minimize")
         self.btn_maximize = _ChromeControlButton("maximize")
         self.btn_close = _ChromeControlButton("close")
 
-        self.btn_minimize.setToolTip("Minimize")
-        self.btn_maximize.setToolTip("Maximize / Restore")
-        self.btn_close.setToolTip("Close")
+        self.btn_minimize.setToolTip("Свернуть")
+        self.btn_maximize.setToolTip("Развернуть / Восстановить")
+        self.btn_close.setToolTip("Закрыть")
 
         self.btn_minimize.clicked.connect(self._win.showMinimized)
         self.btn_maximize.clicked.connect(self._toggle_maximize)
@@ -572,7 +572,7 @@ class CustomWindowChrome(QFrame):
         cg_layout.addWidget(self.btn_close)
         self._cg_layout = cg_layout
 
-        # Separate row for MenuBar (used by stacked chrome styles & native mode)
+        # Отдельная строка для MenuBar (используется в двухстрочных стилях и системном режиме)
         self._menubar_row = QFrame(self)
         self._menubar_row_layout = QHBoxLayout(self._menubar_row)
         self._menubar_row_layout.setContentsMargins(0, 0, 0, 0)
@@ -618,11 +618,11 @@ class CustomWindowChrome(QFrame):
         self.setStyleSheet("")
         self.title_bar.setFixedHeight(int(cfg["height"]))
 
-        # Clear _tb_layout without deleting child widgets
+        # Очищаем _tb_layout без удаления дочерних виджетов
         while self._tb_layout.count():
             self._tb_layout.takeAt(0)
 
-        # Reorder buttons inside _controls_group (left traffic: close, min, max; right: min, max, close)
+        # Упорядочиваем кнопки внутри _controls_group (светофоры слева: закрыть, свернуть, развернуть; справа: свернуть, развернуть, закрыть)
         while self._cg_layout.count():
             self._cg_layout.takeAt(0)
 
@@ -642,7 +642,7 @@ class CustomWindowChrome(QFrame):
             btn.apply_chrome_style(self._chrome_style)
 
         if cfg["layout"] == "unified":
-            # Single-row unified bar: [Icon] [MenuBar] [Stretch] [Title] [Stretch] [Controls]
+            # Однострочная объединённая панель: [Значок] [Меню] [Растяжка] [Заголовок] [Растяжка] [Кнопки]
             self._menubar_row.setVisible(False)
             self._tb_layout.setContentsMargins(10, 0, 8, 0)
             self._tb_layout.addWidget(self._icon_lbl)
@@ -654,7 +654,7 @@ class CustomWindowChrome(QFrame):
             self._tb_layout.addStretch(1)
             self._tb_layout.addWidget(self._controls_group)
         else:
-            # Stacked 2-row layout: TitleBar on top, MenuBar below
+            # Двухстрочная компоновка: заголовок сверху, строка меню ниже
             self.menubar.setStyleSheet("")
             self.menubar.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             if self.menubar.parent() is not self._menubar_row:
@@ -700,7 +700,7 @@ class CustomWindowChrome(QFrame):
         if event.button() == Qt.MouseButton.LeftButton and is_custom_chrome(self._chrome_style):
             p = event.position().toPoint()
             if not self._is_interactive_child(p) and self.title_bar.geometry().contains(p):
-                # Do not intercept the outer resize border
+                # Не перехватывать внешнюю границу изменения размера окна
                 if p.y() > FramelessResizeFilter.RESIZE_MARGIN:
                     wh = self._win.windowHandle()
                     if wh is not None and hasattr(wh, "startSystemMove") and wh.startSystemMove():
@@ -736,7 +736,7 @@ class CustomWindowChrome(QFrame):
 
 
 class ChromePreviewWidget(QWidget):
-    """Live miniature preview of a Custom Window Chrome design rendered with active theme tokens."""
+    """Интерактивное мини-превью выбранного стиля оформления окна с учётом текущей темы."""
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -757,12 +757,12 @@ class ChromePreviewWidget(QWidget):
         t = get_theme_tokens(self._theme_id)
         rect = QRectF(self.rect()).adjusted(1.0, 1.0, -1.0, -1.0)
 
-        # Mini window frame
+        # Мини-рамка окна
         painter.setPen(QPen(QColor(t["border_default"]), 1.0))
         painter.setBrush(QColor(t["bg_window"]))
         painter.drawRoundedRect(rect, 6.0, 6.0)
 
-        # Header bar
+        # Верхняя полоса заголовка
         header_h = 26.0
         header_rect = QRectF(rect.left(), rect.top(), rect.width(), header_h)
         painter.setPen(Qt.PenStyle.NoPen)
@@ -770,17 +770,17 @@ class ChromePreviewWidget(QWidget):
         painter.drawRoundedRect(header_rect, 5.0, 5.0)
         painter.drawRect(QRectF(header_rect.left(), header_rect.bottom() - 5.0, header_rect.width(), 5.0))
 
-        # Divider
+        # Разделительная линия
         painter.setPen(QPen(QColor(t["border_subtle"]), 1.0))
         painter.drawLine(QPointF(rect.left(), header_rect.bottom()), QPointF(rect.right(), header_rect.bottom()))
 
-        # Top accent strip
+        # Верхняя акцентная полоса
         if cfg["top_accent_bar"]:
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(t["accent_primary"]))
             painter.drawRect(QRectF(rect.left() + 2.0, rect.top() + 1.0, rect.width() - 4.0, 2.0))
 
-        # Title / Unified menu text preview
+        # Предпросмотр текста заголовка / объединённого меню
         painter.setPen(QColor(t["text_secondary"]))
         font = painter.font()
         font.setPointSize(8)
@@ -788,16 +788,16 @@ class ChromePreviewWidget(QWidget):
         painter.setFont(font)
 
         if cfg["id"] == "native":
-            painter.drawText(header_rect.adjusted(10, 0, -10, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, "OS Native Titlebar")
+            painter.drawText(header_rect.adjusted(10, 0, -10, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, "Стандартный заголовок ОС")
         elif cfg["layout"] == "unified":
-            painter.drawText(header_rect.adjusted(10, 0, -10, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, "File  Edit  Machine & Pen")
+            painter.drawText(header_rect.adjusted(10, 0, -10, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, "Файл  Правка  Принтер и перо")
             painter.drawText(header_rect.adjusted(10, 0, -100, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, "A1 Mini Studio")
         elif cfg["title_align"] == "center":
             painter.drawText(header_rect, Qt.AlignmentFlag.AlignCenter, "A1 Mini Pen Plotter")
         else:
             painter.drawText(header_rect.adjusted(10, 0, -10, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, "A1 Mini Pen Plotter")
 
-        # Mini window controls
+        # Мини-кнопки управления окном
         if cfg["button_shape"] == "traffic":
             cy = header_rect.center().y()
             for idx, hex_c in enumerate(("#FF5F57", "#FEBC2E", "#28C840")):
