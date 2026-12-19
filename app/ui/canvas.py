@@ -1,4 +1,4 @@
-"""Interactive 2D CAD-style Build Plate Workspace Canvas with Rulers, Grid, Selection, Measurement, and Live Simulator."""
+"""Интерактивное 2D-полотно рабочего стола в стиле CAD с линейками, сеткой, выделением, измерением и живым симулятором."""
 
 from __future__ import annotations
 
@@ -56,12 +56,12 @@ class CanvasTool(str):
 
 
 class BuildPlateCanvas(QWidget):
-    """Central top-down visual representation of the Bambu Lab A1 Mini 180x180mm build plate."""
+    """Центральное визуальное представление рабочего стола Bambu Lab A1 Mini 180×180 мм (вид сверху)."""
 
-    transform_dragged = Signal(DocumentTransform, DocumentTransform)  # (old_transform, new_transform)
+    transform_dragged = Signal(DocumentTransform, DocumentTransform)  # (старая_трансформация, новая_трансформация)
     transform_preview_changed = Signal(DocumentTransform)
-    scaling_mode_changed = Signal(bool)  # True = proportional (keep aspect), False = freeform stretch
-    element_selected = Signal(str)  # element_id or ""
+    scaling_mode_changed = Signal(bool)  # True = пропорционально (сохранять пропорции), False = свободное растяжение
+    element_selected = Signal(str)  # идентификатор_элемента или ""
     cursor_mm_changed = Signal(float, float)
 
     RULER_THICKNESS = 26
@@ -85,7 +85,7 @@ class BuildPlateCanvas(QWidget):
         self.simulation_active: bool = False
         self.selected_element_id: str = ""
 
-        # Visual toggles
+        # Переключатели отображения
         self.show_grid: bool = True
         self.show_rulers: bool = True
         self.show_safety_margins: bool = True
@@ -95,12 +95,12 @@ class BuildPlateCanvas(QWidget):
         self.grid_major_mm: float = 30.0
         self.grid_minor_mm: float = 10.0
 
-        # Camera state (pixels per mm, and screen offset of plate origin (0,0) bottom-left)
+        # Состояние камеры (пикселей на мм и экранное смещение начала координат (0,0) в левом нижнем углу)
         self.zoom_px_per_mm: float = 3.2
         self.pan_offset_px: QPointF = QPointF(80.0, 60.0)
         self._first_show: bool = True
 
-        # Interaction state
+        # Состояние взаимодействия
         self.active_tool: str = CanvasTool.SELECT
         self._is_panning: bool = False
         self._pan_start_mouse: QPointF = QPointF()
@@ -111,7 +111,7 @@ class BuildPlateCanvas(QWidget):
         self._drag_start_transform: Optional[DocumentTransform] = None
         self._drag_delta_mm: tuple[float, float] = (0.0, 0.0)
 
-        # Interactive Resize & Scaling tool state
+        # Состояние интерактивного инструмента изменения размера и масштабирования
         self.is_proportional_scale: bool = True
         self._is_resizing_drawing: bool = False
         self._resize_handle: Optional[str] = None
@@ -127,7 +127,7 @@ class BuildPlateCanvas(QWidget):
 
         self._cursor_mm: tuple[float, float] = (0.0, 0.0)
 
-        # Performance geometry caches (eliminates per-frame allocations & Python loops)
+        # Кеши геометрии для высокой производительности (устраняют выделение памяти на каждый кадр и циклы Python)
         self._cached_draw_ok_polys: list[QPolygonF] = []
         self._cached_draw_err_lines: list[QLineF] = []
         self._cached_travel_lines: list[QLineF] = []
@@ -143,19 +143,19 @@ class BuildPlateCanvas(QWidget):
         self._font_mono_8_bold: Optional[QFont] = None
         self._font_cache: dict[tuple[int, bool, bool], QFont] = {}
 
-        # Debounced continuous zoom with hardware texture scaling (250+ FPS)
+        # Сглаженное непрерывное масштабирование с аппаратным рендерингом текстур (250+ FPS)
         self._is_zooming_interactive: bool = False
         self._zoom_raster_timer = QTimer(self)
         self._zoom_raster_timer.setSingleShot(True)
         self._zoom_raster_timer.timeout.connect(self._on_zoom_raster_timeout)
 
-        # Pre-vectorized simulation buffers (0 Python allocations per frame, 120+ FPS)
+        # Предварительно векторизованные буферы симуляции (0 выделений памяти на кадр, 120+ FPS)
         self._sim_draw_lines: list[QLineF] = []
         self._sim_travel_lines: list[QLineF] = []
         self._sim_move_to_draw_count: list[int] = []
         self._sim_move_to_travel_count: list[int] = []
 
-        # Two-layer display cache (Plate surface & SVG trajectory layers)
+        # Двухслойный кеш отображения (поверхность стола и слои траекторий SVG)
         self._plate_pixmap: Optional[QPixmap] = None
         self._plate_pixmap_zoom: float = 0.0
         self._drawing_pixmap: Optional[QPixmap] = None
@@ -168,12 +168,12 @@ class BuildPlateCanvas(QWidget):
         self._build_overlay_hud()
 
     def _build_overlay_hud(self) -> None:
-        """Creates floating CAD toolstrip and live coordinate readout over the canvas."""
+        """Создаёт плавающую панель инструментов в стиле CAD и индикатор координат поверх холста."""
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(self.RULER_THICKNESS + 10, self.RULER_THICKNESS + 10, 12, 12)
 
         top_row = QHBoxLayout()
-        # Floating tool bar card
+        # Карточка плавающей панели инструментов
         tool_card = QFrame(self)
         tool_card.setObjectName("SectionCard")
         tc_layout = QHBoxLayout(tool_card)
@@ -182,7 +182,7 @@ class BuildPlateCanvas(QWidget):
 
         self.btn_select = QToolButton(tool_card)
         self.btn_select.setIcon(make_icon("pointer"))
-        self.btn_select.setToolTip("Select & Move Drawing (V)")
+        self.btn_select.setToolTip("Выделение и перемещение рисунка (V)")
         self.btn_select.setCheckable(True)
         self.btn_select.setChecked(True)
         self.btn_select.clicked.connect(lambda: self.set_active_tool(CanvasTool.SELECT))
@@ -194,14 +194,14 @@ class BuildPlateCanvas(QWidget):
         self.btn_resize_tool.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
         self.btn_resize_tool.clicked.connect(lambda: self.set_active_tool(CanvasTool.RESIZE))
 
-        # Mode Selection Menu for Resize Tool
+        # Меню выбора режима для инструмента изменения размера
         self.menu_resize = QMenu(self.btn_resize_tool)
-        self.act_prop_scale = QAction("Escala Proporcional (Manter Proporção)", self)
+        self.act_prop_scale = QAction("Пропорциональный масштаб (сохранять пропорции)", self)
         self.act_prop_scale.setCheckable(True)
         self.act_prop_scale.setChecked(True)
         self.act_prop_scale.triggered.connect(lambda: self.set_proportional_scaling(True))
 
-        self.act_free_scale = QAction("Ajuste Livre (Esticar X / Y Independentes)", self)
+        self.act_free_scale = QAction("Свободный масштаб (независимо по X / Y)", self)
         self.act_free_scale.setCheckable(True)
         self.act_free_scale.setChecked(False)
         self.act_free_scale.triggered.connect(lambda: self.set_proportional_scaling(False))
@@ -219,14 +219,14 @@ class BuildPlateCanvas(QWidget):
 
         self.btn_pan = QToolButton(tool_card)
         self.btn_pan.setIcon(make_icon("pan"))
-        self.btn_pan.setToolTip("Pan Workspace (H or Middle Mouse Drag)")
+        self.btn_pan.setToolTip("Перемещение рабочей области (H или зажатое колесо мыши)")
         self.btn_pan.setCheckable(True)
         self.btn_pan.clicked.connect(lambda: self.set_active_tool(CanvasTool.PAN))
         tc_layout.addWidget(self.btn_pan)
 
         self.btn_measure = QToolButton(tool_card)
         self.btn_measure.setIcon(make_icon("ruler"))
-        self.btn_measure.setToolTip("Point-to-Point Measurement Tool (M)")
+        self.btn_measure.setToolTip("Инструмент измерения расстояний между точками (M)")
         self.btn_measure.setCheckable(True)
         self.btn_measure.clicked.connect(lambda: self.set_active_tool(CanvasTool.MEASURE))
         tc_layout.addWidget(self.btn_measure)
@@ -238,19 +238,19 @@ class BuildPlateCanvas(QWidget):
 
         self.btn_zoom_in = QToolButton(tool_card)
         self.btn_zoom_in.setIcon(make_icon("zoom_in"))
-        self.btn_zoom_in.setToolTip("Zoom In (+)")
+        self.btn_zoom_in.setToolTip("Приблизить (+)")
         self.btn_zoom_in.clicked.connect(lambda: self.zoom_by(1.25))
         tc_layout.addWidget(self.btn_zoom_in)
 
         self.btn_zoom_out = QToolButton(tool_card)
         self.btn_zoom_out.setIcon(make_icon("zoom_out"))
-        self.btn_zoom_out.setToolTip("Zoom Out (-)")
+        self.btn_zoom_out.setToolTip("Отдалить (-)")
         self.btn_zoom_out.clicked.connect(lambda: self.zoom_by(0.8))
         tc_layout.addWidget(self.btn_zoom_out)
 
         self.btn_fit = QToolButton(tool_card)
         self.btn_fit.setIcon(make_icon("fit_view"))
-        self.btn_fit.setToolTip("Fit 180×180 mm Build Plate to View (F)")
+        self.btn_fit.setToolTip("Вписать рабочий стол 180×180 мм в окно (F)")
         self.btn_fit.clicked.connect(self.fit_plate_to_view)
         tc_layout.addWidget(self.btn_fit)
 
@@ -261,7 +261,7 @@ class BuildPlateCanvas(QWidget):
 
         self.btn_toggle_grid = QToolButton(tool_card)
         self.btn_toggle_grid.setIcon(make_icon("grid"))
-        self.btn_toggle_grid.setToolTip("Toggle Millimeter Grid (G)")
+        self.btn_toggle_grid.setToolTip("Включить / выключить миллиметровую сетку (G)")
         self.btn_toggle_grid.setCheckable(True)
         self.btn_toggle_grid.setChecked(True)
         self.btn_toggle_grid.toggled.connect(self._on_toggle_grid)
@@ -269,7 +269,7 @@ class BuildPlateCanvas(QWidget):
 
         self.btn_toggle_travel = QToolButton(tool_card)
         self.btn_toggle_travel.setIcon(make_icon("route", get_theme_tokens()["color_travel"]))
-        self.btn_toggle_travel.setToolTip("Toggle Pen-Up Travel Movements")
+        self.btn_toggle_travel.setToolTip("Показать / скрыть линии холостых перемещений (с поднятым пером)")
         self.btn_toggle_travel.setCheckable(True)
         self.btn_toggle_travel.setChecked(True)
         self.btn_toggle_travel.toggled.connect(self._on_toggle_travel)
@@ -278,14 +278,14 @@ class BuildPlateCanvas(QWidget):
         top_row.addWidget(tool_card)
         top_row.addStretch(1)
 
-        # Top-right coordinate & zoom badge
+        # Плашка координат и масштаба в правом верхнем углу
         coord_card = QFrame(self)
         coord_card.setObjectName("SectionCard")
         cc_layout = QHBoxLayout(coord_card)
         cc_layout.setContentsMargins(10, 4, 10, 4)
         cc_layout.setSpacing(10)
 
-        self.lbl_cursor_xy = QLabel("X:   0.00 mm   Y:   0.00 mm", coord_card)
+        self.lbl_cursor_xy = QLabel("X:   0.00 мм   Y:   0.00 мм", coord_card)
         self.lbl_cursor_xy.setObjectName("MonoValueLabel")
         cc_layout.addWidget(self.lbl_cursor_xy)
 
@@ -297,14 +297,14 @@ class BuildPlateCanvas(QWidget):
         main_layout.addLayout(top_row)
         main_layout.addStretch(1)
 
-    def _update_resize_tool_tooltip(self) -> None:
-        mode_label = "Escala Proporcional (Manter Proporção)" if self.is_proportional_scale else "Ajuste Livre (Esticar X/Y)"
+        def _update_resize_tool_tooltip(self) -> None:
+        mode_label = "Пропорциональный масштаб (сохранять пропорции)" if self.is_proportional_scale else "Свободный масштаб (растяжение X/Y)"
         self.btn_resize_tool.setToolTip(
-            f"Ferramenta de Redimensionar / Escala (R)\n"
-            f"Modo: {mode_label}\n"
-            f"• Arraste os cantos ou bordas para redimensionar.\n"
-            f"• Segure Shift para inverter o modo temporariamente.\n"
-            f"• Clique na setinha do botão para alternar o modo padrão."
+            f"Инструмент изменения размера / масштаба (R)\n"
+            f"Режим: {mode_label}\n"
+            f"• Потяните за углы или края, чтобы изменить размер.\n"
+            f"• Удерживайте Shift, чтобы временно переключить режим.\n"
+            f"• Нажмите на стрелку кнопки, чтобы сменить режим по умолчанию."
         )
 
     def set_proportional_scaling(self, proportional: bool) -> None:
@@ -423,25 +423,25 @@ class BuildPlateCanvas(QWidget):
         self._invalidate_caches(plate=False, drawing=True)
         self.update()
 
-    # ==========================================================================
-    # Coordinate Mapping: Build Plate (mm, Y-up) <-> Screen Widget (px, Y-down)
-    # ==========================================================================
+    # ==========================================================================================
+    # Преобразование координат: рабочий стол (мм, Y-вверх) <-> экранный виджет (пиксели, Y-вниз)
+    # ==========================================================================================
 
     def mm_to_screen(self, x_mm: float, y_mm: float) -> QPointF:
-        """Converts build plate millimeter coordinate (0,0 at front-left) to widget pixel position."""
+        """Преобразует миллиметровую координату стола (0,0 в переднем левом углу) в позицию пикселя на виджете."""
         sx = self.pan_offset_px.x() + x_mm * self.zoom_px_per_mm
         sy = self.height() - self.pan_offset_px.y() - y_mm * self.zoom_px_per_mm
         return QPointF(sx, sy)
 
     def screen_to_mm(self, pos: QPointF) -> tuple[float, float]:
-        """Converts widget pixel position to build plate millimeter coordinate."""
+        """Преобразует позицию пикселя на виджете в миллиметровую координату рабочего стола."""
         z = max(0.1, self.zoom_px_per_mm)
         x_mm = (pos.x() - self.pan_offset_px.x()) / z
         y_mm = (self.height() - self.pan_offset_px.y() - pos.y()) / z
         return (x_mm, y_mm)
 
     def fit_plate_to_view(self) -> None:
-        """Centers and scales the 180x180mm build plate cleanly inside the viewport."""
+        """Центрирует и масштабирует рабочий стол 180×180 мм внутри области просмотра."""
         avail_w = max(100.0, self.width() - self.RULER_THICKNESS - 110.0)
         avail_h = max(100.0, self.height() - self.RULER_THICKNESS - 120.0)
         zx = avail_w / max(1.0, self.machine.nominal_x_mm)
@@ -469,7 +469,7 @@ class BuildPlateCanvas(QWidget):
         self.pan_offset_px = QPointF(self.pan_offset_px.x() + dx, self.pan_offset_px.y() + dy)
         self._update_zoom_label()
 
-        # Instant GPU texture scaling during continuous zooming (maintains 200+ FPS)
+        # Мгновенное масштабирование текстуры через GPU при плавном изменении зума (поддерживает 200+ FPS)
         self._is_zooming_interactive = True
         self._zoom_raster_timer.start(100)
         self.update()
@@ -490,7 +490,7 @@ class BuildPlateCanvas(QWidget):
             self.fit_plate_to_view()
 
     # ==========================================================================
-    # Data Update Methods
+    # Методы обновления данных
     # ==========================================================================
 
     def _rebuild_cached_grid(self) -> None:
@@ -624,7 +624,7 @@ class BuildPlateCanvas(QWidget):
         self.update()
 
     def refresh_theme(self) -> None:
-        """Invalidates cached pixmaps and updates toolbar icons to match the active theme."""
+        """Сбрасывает кешированные текстуры и обновляет иконки панели инструментов под активную тему."""
         t = get_theme_tokens()
         self._sep1.setStyleSheet(f"color: {t['border_default']};")
         self._sep2.setStyleSheet(f"color: {t['border_default']};")
@@ -643,7 +643,7 @@ class BuildPlateCanvas(QWidget):
         self.update()
 
     def _render_plate_cache(self) -> None:
-        """Renders the physical build plate, grid, safety margins, and origin bullseye to a cached QPixmap."""
+        """Отрисовывает рабочий стол, сетку, безопасные отступы и метки начала координат в кешированный QPixmap."""
         t = get_theme_tokens()
         is_light = bool(t["is_light"])
         z = self.zoom_px_per_mm
@@ -652,7 +652,7 @@ class BuildPlateCanvas(QWidget):
         pad = self._plate_pad_px
 
         plate_w_px = max(10, int(math.ceil(w_mm * z + pad * 2.0)))
-        # Extra bottom padding for the front PEI alignment tab lip
+        # Дополнительный отступ снизу для переднего язычка выравнивания пластины PEI
         plate_h_px = max(10, int(math.ceil(h_mm * z + pad * 2.0 + 30.0)))
 
         pix = QPixmap(plate_w_px, plate_h_px)
@@ -662,22 +662,22 @@ class BuildPlateCanvas(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
 
-        # In plate pixmap coordinates:
-        # Build plate top-left (0, h_mm) is at (pad, pad)
+        # В координатах текстуры рабочего стола:
+        # Левый верхний угол стола (0, h_mm) находится в точке (pad, pad)
         plate_rect = QRectF(pad, pad, w_mm * z, h_mm * z)
 
-        # 1. Drop shadow
+        # 1. Падающая тень
         shadow_rect = plate_rect.translated(0, 6)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor(0, 0, 0, 35 if is_light else 110))
         p.drawRoundedRect(shadow_rect, 10.0, 10.0)
 
-        # 2. Build plate body
+        # 2. Основа рабочего стола
         p.setPen(QPen(QColor(t["plate_border"]), 2.0))
         p.setBrush(QColor(t["plate_bg"]))
         p.drawRoundedRect(plate_rect, 8.0, 8.0)
 
-        # 3. Front Bambu Lab PEI alignment tab lip
+        # 3. Передний язычок выравнивания пластины Bambu Lab PEI
         tab_w = plate_rect.width() * 0.36
         tab_h = max(12.0, min(22.0, 7.0 * z))
         tab_rect = QRectF(
@@ -690,7 +690,7 @@ class BuildPlateCanvas(QWidget):
         p.setBrush(QColor(t["plate_tab"]))
         p.drawRoundedRect(tab_rect, 4.0, 4.0)
 
-        # 4. Silkscreen branding
+        # 4. Маркировка на пластине
         if z >= 1.2:
             font = self._make_ui_font(max(7, min(10, int(z * 2.6))), bold=True)
             p.setFont(font)
@@ -698,15 +698,15 @@ class BuildPlateCanvas(QWidget):
             p.drawText(
                 tab_rect,
                 Qt.AlignmentFlag.AlignCenter,
-                f"BAMBU LAB A1 MINI  •  {w_mm:.0f}×{h_mm:.0f} MM",
+                f"BAMBU LAB A1 MINI  •  {w_mm:.0f}×{h_mm:.0f} мм",
             )
 
-        # 5. Transform for plate internal geometry: (0, 0) at front-left
+        # 5. Трансформация для внутренней геометрии стола: (0, 0) в переднем левом углу
         p.save()
         p.translate(pad, pad + h_mm * z)
         p.scale(z, -z)
 
-        # Millimeter Grid
+        # Миллиметровая сетка
         if self.show_grid:
             if not self._cached_grid_minor and not self._cached_grid_major:
                 self._rebuild_cached_grid()
@@ -728,7 +728,7 @@ class BuildPlateCanvas(QWidget):
             p.setPen(pen_major)
             p.drawLines(self._cached_grid_major)
 
-        # Safety Margins (in plate mm)
+        # Безопасные отступы (в миллиметрах стола)
         if self.show_safety_margins:
             safe_rect = QRectF(
                 self.machine.usable_min_x,
@@ -744,7 +744,7 @@ class BuildPlateCanvas(QWidget):
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(safe_rect)
 
-        # Coordinate axes & Origin (0,0) bullseye
+        # Оси координат и метка начала координат (0,0)
         err_c = QColor(t["color_critical"])
         acc_c = QColor(t["accent_primary"])
         p.setPen(QPen(err_c, 2.2))
@@ -757,14 +757,14 @@ class BuildPlateCanvas(QWidget):
 
         p.restore()
 
-        # Origin text in screen space
+        # Текст начала координат в экранном масштабе
         origin_pt = QPointF(pad, pad + h_mm * z)
         font = self._make_mono_font(8, bold=True)
         p.setFont(font)
         p.setPen(QColor(t["text_secondary"]))
         p.drawText(origin_pt + QPointF(-28, 16), "(0,0)")
 
-        # Safe area label
+        # Подпись безопасной зоны
         if self.show_safety_margins and z >= 1.8:
             safe_tl = QPointF(pad + self.machine.usable_min_x * z, pad + (h_mm - self.machine.usable_max_y) * z)
             safe_w = self.machine.usable_width_mm * z
@@ -778,7 +778,7 @@ class BuildPlateCanvas(QWidget):
             p.drawText(
                 safe_screen_rect.adjusted(6, 4, -6, -4),
                 Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight,
-                f"SAFE AREA ({self.machine.usable_width_mm:.0f}×{self.machine.usable_height_mm:.0f} mm)",
+                f"БЕЗОПАСНАЯ ЗОНА ({self.machine.usable_width_mm:.0f}×{self.machine.usable_height_mm:.0f} мм)",
             )
 
         p.end()
@@ -787,7 +787,7 @@ class BuildPlateCanvas(QWidget):
         self._plate_pixmap_zoom = z
 
     def _render_drawing_cache(self) -> None:
-        """Renders the SVG toolpath trajectories (polylines + travel lines) to a transparent cached QPixmap."""
+        """Отрисовывает траектории SVG (полилинии и холостые переезды) в прозрачный кешированный QPixmap."""
         if not self.moves or not self.drawing_bounds.is_valid or (self.drawing_bounds.width <= 0 and self.drawing_bounds.height <= 0):
             self._drawing_pixmap = None
             self._drawing_pixmap_red = None
@@ -816,7 +816,7 @@ class BuildPlateCanvas(QWidget):
         pen_travel.setCapStyle(Qt.PenCapStyle.FlatCap)
         pen_travel.setCosmetic(True)
 
-        # 1. Normal Color Pixmap (Rendered on GPU / RAM in a single pass)
+        # 1. Текстура в обычном цвете (отрисовывается через GPU / RAM за один проход)
         pix_normal = QPixmap(w_px, h_px)
         pix_normal.fill(Qt.GlobalColor.transparent)
         p = QPainter(pix_normal)
@@ -841,7 +841,7 @@ class BuildPlateCanvas(QWidget):
         p.end()
 
         self._drawing_pixmap = pix_normal
-        self._drawing_pixmap_red = None  # Lazily generated via instant alpha-tint only if dragged out-of-bounds
+        self._drawing_pixmap_red = None  # Генерируется по требованию через альфа-канал только при выходе за границы стола
         self._drawing_pixmap_bounds = BoundingBox(b.min_x, b.min_y, b.max_x, b.max_y)
         self._drawing_pixmap_zoom = z
 
@@ -850,7 +850,7 @@ class BuildPlateCanvas(QWidget):
             return self._drawing_pixmap
         if self._drawing_pixmap_red is not None:
             return self._drawing_pixmap_red
-        # Instant alpha-channel red tint on GPU in 0.05ms (eliminates re-rendering thousands of polylines)
+        # Мгновенная заливка красным оттенком на GPU за 0.03 мс (исключает повторную отрисовку тысяч полилиний)
         t = get_theme_tokens()
         pix_red = QPixmap(self._drawing_pixmap.size())
         pix_red.fill(Qt.GlobalColor.transparent)
@@ -863,7 +863,7 @@ class BuildPlateCanvas(QWidget):
         return pix_red
 
     # ==========================================================================
-    # Custom Paint Engine
+    # Собственный движок отрисовки
     # ==========================================================================
 
     def _make_mono_font(self, point_size: int, bold: bool = False) -> QFont:
@@ -887,7 +887,7 @@ class BuildPlateCanvas(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
 
-        # 0. Fast-path: if repaint is restricted solely to the ruler strips (e.g. from mouse hover)
+        # Быстрый путь: если перерисовка ограничена только полосками линеек (например, при наведении курсора)
         rt = self.RULER_THICKNESS
         dirty = event.rect()
         if (
@@ -902,11 +902,11 @@ class BuildPlateCanvas(QWidget):
             painter.end()
             return
 
-        # 1. CAD Backdrop Fill
+        # 1. Заливка фона CAD-области
         t = get_theme_tokens()
         painter.fillRect(self.rect(), QColor(t["bg_canvas"]))
 
-        # 2. Draw Build Plate Layer from Cache (PEI bed, drop shadow, grid, safety margins, axes)
+        # 2. Отрисовка слоя рабочего стола из кеша (стол PEI, тень, сетка, безопасные отступы, оси)
         if self._plate_pixmap is None or (self._plate_pixmap_zoom != self.zoom_px_per_mm and not self._is_zooming_interactive):
             self._render_plate_cache()
 
@@ -916,7 +916,7 @@ class BuildPlateCanvas(QWidget):
             if self._plate_pixmap_zoom == self.zoom_px_per_mm or self._plate_pixmap_zoom <= 0:
                 painter.drawPixmap(QPointF(plate_tl.x() - pad_plate, plate_tl.y() - pad_plate), self._plate_pixmap)
             else:
-                # GPU Texture Scaling during continuous zooming
+                # Масштабирование текстуры на GPU во время непрерывного зума
                 s_plate = self.zoom_px_per_mm / self._plate_pixmap_zoom
                 plate_target = QRectF(
                     plate_tl.x() - pad_plate * s_plate,
@@ -926,7 +926,7 @@ class BuildPlateCanvas(QWidget):
                 )
                 painter.drawPixmap(plate_target, self._plate_pixmap, QRectF(self._plate_pixmap.rect()))
 
-        # 3. Draw SVG Toolpath Trajectories Layer
+        # 3. Отрисовка слоя траекторий SVG
         if self.moves and self.show_toolpath_preview:
             if self.simulation_active and self.sim_state is not None:
                 self._draw_progressive_simulation(painter)
@@ -939,7 +939,7 @@ class BuildPlateCanvas(QWidget):
                     self._render_drawing_cache()
 
                 if self._drawing_pixmap is not None:
-                    # Check if currently dragging outside plate limits
+                    # Проверяем, не выходит ли рисунок за пределы стола при перетаскивании
                     is_oob_drag = False
                     drag_dx = self._drag_delta_mm[0] if self._is_dragging_drawing else 0.0
                     drag_dy = self._drag_delta_mm[1] if self._is_dragging_drawing else 0.0
@@ -991,7 +991,7 @@ class BuildPlateCanvas(QWidget):
                         if self._drawing_pixmap_zoom == self.zoom_px_per_mm or self._drawing_pixmap_zoom <= 0:
                             painter.drawPixmap(QPointF(draw_tl.x() - pad_draw, draw_tl.y() - pad_draw) + drag_px, pix)
                         else:
-                            # Hardware texture scaling during continuous zooming
+                            # Масштабирование текстуры через GPU во время непрерывного зума
                             s_draw = self.zoom_px_per_mm / self._drawing_pixmap_zoom
                             target_rect = QRectF(
                                 draw_tl.x() - pad_draw * s_draw + drag_px.x(),
@@ -1001,11 +1001,11 @@ class BuildPlateCanvas(QWidget):
                             )
                             painter.drawPixmap(target_rect, pix, QRectF(pix.rect()))
 
-        # 4. Selection Gizmo (Borders & Handles)
+        # 4. Рамка выделения (границы и маркеры управления)
         if self.transformed_elements and not self.simulation_active:
             self._draw_selection_gizmo(painter)
 
-        # 5. Highlight individual selected SVG element if any
+        # 5. Подсветка отдельного выбранного элемента SVG, если он задан
         if self.selected_element_id and self.transformed_elements:
             pen_sel = QPen(QColor(t["color_selection"]), 2.4)
             pen_sel.setCosmetic(True)
@@ -1023,15 +1023,15 @@ class BuildPlateCanvas(QWidget):
                             painter.drawPolyline(qpoly)
             painter.restore()
 
-        # 6. Simulator Toolhead Marker
+        # 6. Маркер печатающей головки симулятора
         if self.sim_state is not None and self.moves:
             self._draw_simulator_toolhead(painter)
 
-        # 7. Measurement Overlay
+        # 7. Слой инструмента измерения (линейки)
         if self._measure_start_mm and self._measure_end_mm:
             self._draw_measurement_overlay(painter)
 
-        # 8. Top & Left Millimeter Rulers
+        # 8. Верхняя и левая миллиметровые линейки
         if self.show_rulers:
             self._draw_rulers(painter)
 
@@ -1045,18 +1045,18 @@ class BuildPlateCanvas(QWidget):
         br = self.mm_to_screen(w_mm, 0.0)
         plate_rect = QRectF(tl, br)
 
-        # Drop shadow
+        # Падающая тень
         shadow_rect = plate_rect.translated(0, 6)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(0, 0, 0, 35 if t["is_light"] else 110))
         painter.drawRoundedRect(shadow_rect, 10.0, 10.0)
 
-        # Build plate body
+        # Основа рабочего стола
         painter.setPen(QPen(QColor(t["plate_border"]), 2.0))
         painter.setBrush(QColor(t["plate_bg"]))
         painter.drawRoundedRect(plate_rect, 8.0, 8.0)
 
-        # Front Bambu Lab PEI alignment tab lip
+        # Передний язычок выравнивания пластины Bambu Lab PEI
         tab_w = plate_rect.width() * 0.36
         tab_h = max(12.0, min(22.0, 7.0 * self.zoom_px_per_mm))
         tab_rect = QRectF(
@@ -1069,7 +1069,7 @@ class BuildPlateCanvas(QWidget):
         painter.setBrush(QColor(t["plate_tab"]))
         painter.drawRoundedRect(tab_rect, 4.0, 4.0)
 
-        # Plate silkscreen branding label
+        # Фирменная маркировка на пластине
         if self.zoom_px_per_mm >= 1.2:
             font = self._make_ui_font(max(7, min(10, int(self.zoom_px_per_mm * 2.6))), bold=True)
             painter.setFont(font)
@@ -1077,7 +1077,7 @@ class BuildPlateCanvas(QWidget):
             painter.drawText(
                 tab_rect,
                 Qt.AlignmentFlag.AlignCenter,
-                f"BAMBU LAB A1 MINI  •  {w_mm:.0f}×{h_mm:.0f} MM",
+                f"BAMBU LAB A1 MINI  •  {w_mm:.0f}×{h_mm:.0f} мм",
             )
 
     def _draw_grid(self, painter: QPainter) -> None:
@@ -1089,7 +1089,7 @@ class BuildPlateCanvas(QWidget):
         painter.translate(self.pan_offset_px.x(), self.height() - self.pan_offset_px.y())
         painter.scale(self.zoom_px_per_mm, -self.zoom_px_per_mm)
 
-        # Fine 1mm grid when zoomed in deeply
+        # Мелкая сетка 1 мм при сильном приближении
         if self.zoom_px_per_mm >= 8.0:
             fine_c = QColor(0, 0, 0, 14) if t["is_light"] else QColor(255, 255, 255, 10)
             pen_fine = QPen(fine_c, 1.0)
@@ -1143,7 +1143,7 @@ class BuildPlateCanvas(QWidget):
             painter.drawText(
                 safe_rect.adjusted(6, 4, -6, -4),
                 Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight,
-                f"SAFE AREA ({self.machine.usable_width_mm:.0f}×{self.machine.usable_height_mm:.0f} mm)",
+                f"БЕЗОПАСНАЯ ЗОНА ({self.machine.usable_width_mm:.0f}×{self.machine.usable_height_mm:.0f} мм)",
             )
 
     def _draw_axes_and_origin(self, painter: QPainter) -> None:
@@ -1152,14 +1152,14 @@ class BuildPlateCanvas(QWidget):
         x_end = self.mm_to_screen(25.0, 0.0)
         y_end = self.mm_to_screen(0.0, 25.0)
 
-        # +X Axis (Error/Red)
+        # +Ось X (ошибка / красный)
         painter.setPen(QPen(QColor(t["color_critical"]), 2.2))
         painter.drawLine(origin_pt, x_end)
-        # +Y Axis (Accent)
+        # +Ось Y (основной акцент)
         painter.setPen(QPen(QColor(t["accent_primary"]), 2.2))
         painter.drawLine(origin_pt, y_end)
 
-        # Origin (0,0) bullseye
+        # Метка начала координат (0,0)
         painter.setPen(QPen(QColor(t["text_primary"]), 1.5))
         painter.setBrush(QColor(t["color_critical"]))
         painter.drawEllipse(origin_pt, 5.0, 5.0)
@@ -1184,7 +1184,7 @@ class BuildPlateCanvas(QWidget):
         painter.translate(self.pan_offset_px.x(), self.height() - self.pan_offset_px.y())
         painter.scale(self.zoom_px_per_mm, -self.zoom_px_per_mm)
 
-        # 1. Dimmed future moves (Vectorized batch draw in C++)
+        # 1. Приглушённые будущие сегменты (векторизованная пакетная отрисовка на C++)
         if draw_count < len(self._sim_draw_lines):
             future_c = QColor(t["text_secondary"])
             future_c.setAlpha(55 if t["is_light"] else 40)
@@ -1194,7 +1194,7 @@ class BuildPlateCanvas(QWidget):
             painter.setPen(pen_future)
             painter.drawLines(self._sim_draw_lines[draw_count:])
 
-        # 2. Completed travel moves
+        # 2. Выполненные холостые перемещения
         travel_c = QColor(t["color_travel"])
         travel_c.setAlpha(135 if t["is_light"] else 115)
         if self.show_travel_moves and travel_count > 0:
@@ -1204,7 +1204,7 @@ class BuildPlateCanvas(QWidget):
             painter.setPen(pen_travel)
             painter.drawLines(self._sim_travel_lines[:travel_count])
 
-        # 3. Completed draw moves (Vectorized batch draw in C++)
+        # 3. Выполненные сегменты рисования (векторизованная пакетная отрисовка на C++)
         stroke_px = max(1.6, self.pen.tip_diameter_mm * self.zoom_px_per_mm)
         pen_draw = QPen(QColor(self.pen.color_hex or t["accent_primary"]), stroke_px)
         pen_draw.setCapStyle(Qt.PenCapStyle.RoundCap)
@@ -1215,7 +1215,7 @@ class BuildPlateCanvas(QWidget):
             painter.setPen(pen_draw)
             painter.drawLines(self._sim_draw_lines[:draw_count])
 
-        # 4. Active move currently in progress (sub-segment interpolation)
+        # 4. Текущий активный сегмент в процессе выполнения (интерполяция внутри сегмента)
         if max_idx < len(self.moves) and prog_in_last < 1.0:
             mv = self.moves[max_idx]
             ex = mv.start_x + (mv.end_x - mv.start_x) * prog_in_last
@@ -1245,7 +1245,7 @@ class BuildPlateCanvas(QWidget):
         painter.translate(self.pan_offset_px.x(), self.height() - self.pan_offset_px.y())
         painter.scale(self.zoom_px_per_mm, -self.zoom_px_per_mm)
 
-        # 1. Travel moves
+        # 1. Холостые перемещения
         if self.show_travel_moves and self._cached_travel_lines:
             pen_travel = QPen(QColor(56, 189, 248, 115), 1.0, Qt.PenStyle.DashLine)
             pen_travel.setCapStyle(Qt.PenCapStyle.FlatCap)
@@ -1253,11 +1253,11 @@ class BuildPlateCanvas(QWidget):
             painter.setPen(pen_travel)
             painter.drawLines(self._cached_travel_lines)
 
-        # 2. In-bounds drawing polylines (using hardware-accelerated batch polyline calls)
+        # 2. Полилинии рисования в пределах стола (аппаратно ускоренная пакетная отрисовка)
         if self._cached_draw_ok_polys:
             stroke_px = max(1.6, self.pen.tip_diameter_mm * self.zoom_px_per_mm)
 
-            # Check if dragging outside plate limits to tint whole drawing red
+            # Проверяем, не выходит ли рисунок за пределы стола при перетаскивании, чтобы подсветить его красным
             is_oob_drag = False
             if self._is_dragging_drawing and self.drawing_bounds.is_valid:
                 cur_min_x = self.drawing_bounds.min_x + self._drag_delta_mm[0]
@@ -1283,7 +1283,7 @@ class BuildPlateCanvas(QWidget):
             for poly in self._cached_draw_ok_polys:
                 painter.drawPolyline(poly)
 
-        # 3. Out-of-bounds drawing segments (if any)
+        # 3. Сегменты рисования, выходящие за границы стола (если есть)
         if self._cached_draw_err_lines:
             t = get_theme_tokens()
             stroke_px = max(1.6, self.pen.tip_diameter_mm * self.zoom_px_per_mm)
@@ -1295,7 +1295,7 @@ class BuildPlateCanvas(QWidget):
 
         painter.restore()
 
-        # 4. Highlight individual selected SVG element if any
+        # 4. Подсветка отдельного выбранного элемента SVG, если он задан
         if self.selected_element_id and self.transformed_elements:
             t = get_theme_tokens()
             pen_sel = QPen(QColor(t["color_selection"]), 2.4)
@@ -1352,7 +1352,7 @@ class BuildPlateCanvas(QWidget):
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRect(box)
 
-        # Handles rendering (Corners & Edge midpoints)
+        # Отрисовка маркеров управления (углы и середины сторон)
         handles = self._get_handles()
         is_resize_tool = (self.active_tool == CanvasTool.RESIZE)
         corner_s = 10.0 if is_resize_tool else 8.0
@@ -1382,8 +1382,8 @@ class BuildPlateCanvas(QWidget):
         # Dimension badge below selection
         cur_w = cur_max_x - cur_min_x
         cur_h = cur_max_y - cur_min_y
-        mode_str = " (Prop)" if self.is_proportional_scale else " (Livre)"
-        dim_text = f"{cur_w:.2f} × {cur_h:.2f} mm{mode_str if is_resize_tool else ''}"
+        mode_str = " (Пропорц.)" if self.is_proportional_scale else " (Свободн.)"
+        dim_text = f"{cur_w:.2f} × {cur_h:.2f} мм{mode_str if is_resize_tool else ''}"
         font = self._make_mono_font(8, bold=True)
         painter.setFont(font)
         fm = painter.fontMetrics()
@@ -1421,9 +1421,9 @@ class BuildPlateCanvas(QWidget):
             painter.setBrush(bg_c)
             painter.drawEllipse(pt, 7.0, 7.0)
 
-        # Toolhead coordinate tag
+        # Плашка координат печатающей головки
         if self.simulation_active:
-            state_lbl = "PEN DOWN" if self.sim_state.is_pen_down else "PEN UP"
+            state_lbl = "ПЕРО ОПУЩЕНО" if self.sim_state.is_pen_down else "ПЕРО ПОДНЯТО"
             tag = f"{state_lbl} ({px:.1f}, {py:.1f}, Z{self.sim_state.z:.1f})"
             font = self._make_mono_font(8, bold=True)
             painter.setFont(font)
@@ -1458,7 +1458,7 @@ class BuildPlateCanvas(QWidget):
         dy = y1 - y0
         dist = math.hypot(dx, dy)
         ang = math.degrees(math.atan2(dy, dx))
-        label = f"D: {dist:.2f} mm  (ΔX: {dx:+.2f}, ΔY: {dy:+.2f} mm, {ang:.1f}°)"
+        label = f"D: {dist:.2f} мм   (ΔX: {dx:+.2f}, ΔY: {dy:+.2f} мм, {ang:.1f}°)"
 
         mid = (p0 + p1) * 0.5
         font = self._make_mono_font(9, bold=True)
@@ -1480,13 +1480,13 @@ class BuildPlateCanvas(QWidget):
         w = self.width()
         h = self.height()
 
-        # Ruler backgrounds
+        # Фон боковых линеек
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(t["ruler_bg"]))
         painter.drawRect(0, 0, w, rt)
         painter.drawRect(0, 0, rt, h)
 
-        # Borders
+        # Границы линеек
         painter.setPen(QPen(QColor(t["border_subtle"]), 1.0))
         painter.drawLine(rt, rt, w, rt)
         painter.drawLine(rt, rt, rt, h)
@@ -1494,7 +1494,7 @@ class BuildPlateCanvas(QWidget):
         font = self._make_mono_font(7)
         painter.setFont(font)
 
-        # Top Horizontal Ruler (X mm)
+        # Верхняя горизонтальная линейка (X, мм)
         min_x_mm, _ = self.screen_to_mm(QPointF(rt, 0))
         max_x_mm, _ = self.screen_to_mm(QPointF(w, 0))
         start_x = int(math.floor(min_x_mm / 5.0) * 5)
@@ -1513,7 +1513,7 @@ class BuildPlateCanvas(QWidget):
                 painter.setPen(QColor(t["text_secondary"]))
                 painter.drawText(int(sx) + 3, rt - 11, f"{x_mm}")
 
-        # Left Vertical Ruler (Y mm)
+        # Левая вертикальная линейка (Y, мм)
         _, min_y_mm = self.screen_to_mm(QPointF(0, h))
         _, max_y_mm = self.screen_to_mm(QPointF(0, rt))
         start_y = int(math.floor(min_y_mm / 5.0) * 5)
@@ -1532,14 +1532,14 @@ class BuildPlateCanvas(QWidget):
                 painter.setPen(QColor(t["text_secondary"]))
                 painter.drawText(2, int(sy) - 2, f"{y_mm}")
 
-        # Corner square
+        # Угловой квадрат на пересечении линеек
         painter.setPen(QPen(QColor(t["border_subtle"]), 1.0))
         painter.setBrush(QColor(t["bg_window"]))
         painter.drawRect(0, 0, rt, rt)
         painter.setPen(QColor(t["accent_primary"]))
-        painter.drawText(QRectF(0, 0, rt, rt), Qt.AlignmentFlag.AlignCenter, "mm")
+        painter.drawText(QRectF(0, 0, rt, rt), Qt.AlignmentFlag.AlignCenter, "мм")
 
-        # Live cursor indicator ticks on rulers
+        # Живые риски-индикаторы позиции курсора на линейках
         cur_pt = self.mm_to_screen(self._cursor_mm[0], self._cursor_mm[1])
         painter.setPen(QPen(QColor(t["accent_primary"]), 1.5))
         if cur_pt.x() >= rt:
@@ -1548,7 +1548,7 @@ class BuildPlateCanvas(QWidget):
             painter.drawLine(0, int(cur_pt.y()), rt, int(cur_pt.y()))
 
     # ==========================================================================
-    # Mouse & Keyboard Interaction
+    # Взаимодействие с мышью и клавиатурой
     # ==========================================================================
 
     def wheelEvent(self, event: QWheelEvent) -> None:
@@ -1563,7 +1563,7 @@ class BuildPlateCanvas(QWidget):
         pos = event.position()
         mm_x, mm_y = self.screen_to_mm(pos)
 
-        # Middle button or Right button or PAN tool -> start panning
+        # Средняя или правая кнопка мыши либо активный инструмент панорамирования -> начать перемещение холста
         if (
             event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton)
             or (event.button() == Qt.MouseButton.LeftButton and self.active_tool == CanvasTool.PAN)
@@ -1584,7 +1584,7 @@ class BuildPlateCanvas(QWidget):
                 event.accept()
                 return
 
-            # Check handle click first for both RESIZE and SELECT tools
+            # Сначала проверяем нажатие на маркеры управления для инструментов изменения размера и выделения
             if self.transformed_elements and self.drawing_bounds.is_valid:
                 handle = self._hit_test_handle(pos)
                 if handle is not None:
@@ -1629,7 +1629,7 @@ class BuildPlateCanvas(QWidget):
                     return
 
             if self.active_tool == CanvasTool.SELECT and self.transformed_elements:
-                # Check if user clicked inside or near the drawing bounds
+                # Проверяем, кликнул ли пользователь внутри границ рисунка или рядом с ними
                 b = self.drawing_bounds
                 pad_mm = 4.0 / max(0.5, self.zoom_px_per_mm)
                 if (
@@ -1651,8 +1651,8 @@ class BuildPlateCanvas(QWidget):
         mm_x, mm_y = self.screen_to_mm(pos)
         self._cursor_mm = (mm_x, mm_y)
 
-        # Update cursor HUD label only when formatted text changes
-        lbl_text = f"X: {mm_x:6.2f} mm   Y: {mm_y:6.2f} mm"
+        # Обновляем плашку координат курсора только при изменении отформатированного текста
+        lbl_text = f"X: {mm_x:6.2f} мм   Y: {mm_y:6.2f} мм"
         if lbl_text != self._last_cursor_label_text:
             self._last_cursor_label_text = lbl_text
             self.lbl_cursor_xy.setText(lbl_text)
@@ -1783,7 +1783,7 @@ class BuildPlateCanvas(QWidget):
             new_t.pos_x_mm = round(self._drag_start_transform.pos_x_mm + dx_mm, 2)
             new_t.pos_y_mm = round(self._drag_start_transform.pos_y_mm + dy_mm, 2)
 
-            # Throttle inspector spinbox updates during drag to 40 Hz to avoid event-loop clogging
+            # Ограничиваем частоту обновления полей инспектора до 40 Гц при перетаскивании, чтобы не перегружать цикл событий
             now = time.perf_counter()
             cur_xy = (new_t.pos_x_mm, new_t.pos_y_mm)
             if cur_xy != self._last_preview_emitted_xy and (now - self._last_preview_time) >= 0.025:
@@ -1815,8 +1815,8 @@ class BuildPlateCanvas(QWidget):
                 else:
                     self.setCursor(Qt.CursorShape.ArrowCursor)
 
-        # Only invalidate the thin ruler strips for the cursor tick marks
-        # Avoid full plate repaint to maintain 60+ FPS during mouse movement
+        # Обновляем только узкие полоски линеек для меток положения курсора
+        # Избегаем полной перерисовки рабочего стола, чтобы удерживать 60+ FPS при движении мыши
         rt = self.RULER_THICKNESS
         self.update(0, 0, self.width(), rt)
         self.update(0, 0, rt, self.height())
@@ -1886,7 +1886,7 @@ class BuildPlateCanvas(QWidget):
             new_t.pos_y_mm = round(old_t.pos_y_mm + dy_mm, 2)
             self.doc_transform = DocumentTransform.from_dict(new_t.to_dict())
 
-            # Ensure inspector reflects final coordinates
+            # Обновляем финальные координаты в инспекторе справа
             self.transform_preview_changed.emit(new_t)
             self._invalidate_caches(plate=False, drawing=True)
 
