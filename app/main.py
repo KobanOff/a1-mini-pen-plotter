@@ -1,4 +1,4 @@
-"""Main entry point for the A1 Mini Pen Plotter desktop application."""
+"""Главная точка входа для десктопного приложения A1 Mini Pen Plotter."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 import sys
 
-# Ensure project root is on sys.path when launched directly or via PyInstaller
+# Добавляем корневую директорию проекта в sys.path при прямом запуске или через PyInstaller
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
@@ -36,13 +36,13 @@ def configure_logging() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=f"{__app_name__} v{__version__}")
-    parser.add_argument("--svg", type=str, default="", help="Optional SVG file path to open at startup.")
-    parser.add_argument("--screenshot", type=str, default="", help="Capture UI screenshot to path and exit.")
+    parser.add_argument("--svg", type=str, default="", help="Необязательный путь к SVG-файлу для открытия при запуске.")
+    parser.add_argument("--screenshot", type=str, default="", help="Сохранить скриншот интерфейса по указанному пути и выйти.")
     args = parser.parse_args(argv)
 
     configure_logging()
 
-    # Enable High-DPI PassThrough and Retina scaling
+    # Включаем сквозное масштабирование High-DPI и поддержку экранов Retina
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )
@@ -52,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setOrganizationName("SoloDev")
 
     if is_macos():
-        # Clean macOS menu integration
+        # Аккуратная интеграция меню в macOS
         app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
 
     window = MainWindow(check_recovery=not bool(args.screenshot))
